@@ -22,7 +22,6 @@ public class UserModel implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-
     private UUID userId;
 
     @Column(nullable = false, unique = true, length = 50)
@@ -36,7 +35,7 @@ public class UserModel implements Serializable {
     private String password;
 
     @Column(nullable = false, unique = true, length = 150)
-    private String fullname;
+    private String fullName;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
@@ -48,6 +47,9 @@ public class UserModel implements Serializable {
 
     @Column(length = 255)
     private String phoneNumber;
+
+    @Column(length = 255)
+    private String imageUrl;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss")
     @Column(nullable = false)
@@ -89,12 +91,12 @@ public class UserModel implements Serializable {
         this.password = password;
     }
 
-    public String getFullname() {
-        return fullname;
+    public String getFullName() {
+        return fullName;
     }
 
-    public void setFullname(String fullname) {
-        this.fullname = fullname;
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
     }
 
     public UserStatus getUserStatus() {
@@ -119,6 +121,22 @@ public class UserModel implements Serializable {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+
+    public String getUsername() {
+        return userName;
+    }
+
+    public void setUsername(String username) {
+        this.userName = username;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public LocalDateTime getCreationDate() {
