@@ -1,5 +1,6 @@
 package com.ead.authuser.service.impl;
 
+import com.ead.authuser.exception.NotFoundException;
 import com.ead.authuser.models.UserModel;
 import com.ead.authuser.repository.UserRepository;
 import com.ead.authuser.service.UserService;
@@ -26,6 +27,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<UserModel> findbyId(UUID userId) {
+        Optional<UserModel> byId = userRepository.findById(userId);
+
+        if(byId.isEmpty()){
+            throw new NotFoundException("Error: User not found.");
+        }
+
         return userRepository.findById(userId);
     }
 
