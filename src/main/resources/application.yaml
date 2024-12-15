@@ -1,11 +1,17 @@
 server:
     port: 8087
+    servlet:
+        context-path: '/ead-authuser/'
 
 spring:
     datasource:
         url: jdbc:postgresql://localhost:5432/ead-authuser
         username: postgres
         password: ronaldo
+        initialization-mode: always
+    sql:
+        init:
+            mode: always
     jpa:
         hibernate:
             ddl-auto: update
