@@ -2,6 +2,7 @@ package com.ead.authuser.controller;
 
 import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.service.UserService;
+import com.fasterxml.jackson.annotation.JsonView;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,7 +24,11 @@ public class AuthenticationController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<Object> registerUser(@RequestBody UserRecordDto userRecordDto) {
+    public ResponseEntity<Object> registerUser(
+            @RequestBody
+            @JsonView(UserRecordDto.UserView.RegistrationPost.class)
+            UserRecordDto userRecordDto
+    ) {
 
         if (userService.existsByUserName(userRecordDto.username())){
             return status(CONFLICT).body("Error: Username is Already Taken!");
