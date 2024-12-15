@@ -79,8 +79,8 @@ public class UserController {
             UserRecordDto userRecordDto
     ) {
         Optional<UserModel> userModelOp = userService.findbyId(userId);
-        userService.updateImage(userRecordDto, userModelOp.get());
-        return status(OK).body("Image updated sucessfully.");
+        UserModel userModel = userService.updateImage(userRecordDto, userModelOp.get());
+        return status(OK).body(userModel);
     }
 
 }
