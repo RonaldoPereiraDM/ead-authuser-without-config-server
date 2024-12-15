@@ -1,0 +1,39 @@
+package com.ead.authuser.controller;
+
+import com.ead.authuser.dto.UserRecordDto;
+import com.ead.authuser.service.UserService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import static org.springframework.http.HttpStatus.CONFLICT;
+import static org.springframework.http.HttpStatus.OK;
+import static org.springframework.http.ResponseEntity.status;
+
+@RestController
+@RequestMapping("/auth")
+public class AuthenticationController {
+
+    private final UserService userService;
+
+    public AuthenticationController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @PostMapping("/signup")
+    public ResponseEntity<Object> registerUser(@RequestBody UserRecordDto userRecordDto) {
+
+        if (userService.existsByUserName(userRecordDto.username())){
+            return status(CONFLICT).body("Error: Username is Already Taken!");
+        }
+
+        if (userService.existsByEmail(userRecordDto.email())){
+            return status(CONFLICT).body("Error: Email is Already Taken!");
+        }
+
+        return status(OK).body(userService.registerUser(userRecordDto));
+    }
+
+}
