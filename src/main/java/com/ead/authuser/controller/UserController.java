@@ -4,11 +4,14 @@ import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.models.UserModel;
 import com.ead.authuser.service.UserService;
 import com.fasterxml.jackson.annotation.JsonView;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,9 +31,11 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<List<UserModel>> getAllUsers(){
-        List<UserModel> userModels = userService.findAll();
-        return status(OK).body(userModels);
+    public ResponseEntity<Page<UserModel>> getAllUsers(
+            Pageable pageable
+    ){
+        Page<UserModel> userModelPage = userService.findAll(pageable);
+        return status(OK).body(userModelPage);
     }
 
     @GetMapping("/{userId}")
