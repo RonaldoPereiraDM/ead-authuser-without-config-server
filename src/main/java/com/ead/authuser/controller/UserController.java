@@ -6,6 +6,7 @@ import com.ead.authuser.service.UserService;
 import com.fasterxml.jackson.annotation.JsonView;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,36 +30,38 @@ public class UserController {
     @GetMapping
     public ResponseEntity<List<UserModel>> getAllUsers(){
         List<UserModel> userModels = userService.findAll();
-        return ResponseEntity.status(OK).body(userModels);
+        return status(OK).body(userModels);
     }
 
     @GetMapping("/{userId}")
     public ResponseEntity<UserModel> getOneUser(@PathVariable("userId") UUID userId){
         Optional<UserModel> userModel = userService.findbyId(userId);
-        return ResponseEntity.status(OK).body(userModel.get());
+        return status(OK).body(userModel.get());
     }
 
     @DeleteMapping("/{userId}")
     public ResponseEntity<Object> deleteUser(@PathVariable("userId") UUID userId){
         userService.delete(userService.findbyId(userId).get());
-        return ResponseEntity.status(OK).body("User deleted successfully.");
+        return status(OK).body("User deleted successfully.");
     }
 
     @PutMapping("/{userId}")
     public ResponseEntity<Object> updateUser(
             @PathVariable("userId") UUID userId,
             @RequestBody
+            @Validated(UserRecordDto.UserView.UserPut.class)
             @JsonView(UserRecordDto.UserView.UserPut.class)
             UserRecordDto userRecordDto
     ) {
         UserModel userModel = userService.updateUser(userRecordDto, userService.findbyId(userId).get());
-        return ResponseEntity.status(OK).body(userModel);
+        return status(OK).body(userModel);
     }
 
     @PutMapping("/{userId}/password")
     public ResponseEntity<Object> updatePassword(
             @PathVariable("userId") UUID userId,
             @RequestBody
+            @Validated(UserRecordDto.UserView.PasswordPut.class)
             @JsonView(UserRecordDto.UserView.PasswordPut.class)
             UserRecordDto userRecordDto
     ) {
@@ -75,6 +78,7 @@ public class UserController {
     public ResponseEntity<Object> updateImage(
             @PathVariable("userId") UUID userId,
             @RequestBody
+            @Validated(UserRecordDto.UserView.ImagePut.class)
             @JsonView(UserRecordDto.UserView.ImagePut.class)
             UserRecordDto userRecordDto
     ) {
