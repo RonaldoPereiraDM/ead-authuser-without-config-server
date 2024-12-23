@@ -2,9 +2,12 @@ package com.ead.authuser.service;
 
 import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.models.UserModel;
+import com.ead.authuser.specification.SpecificationTemplate;
 import org.springframework.data.domain.Page;
 
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,5 +31,5 @@ public interface UserService {
 
     UserModel updateImage(UserRecordDto userRecordDto, UserModel userModel);
 
-    Page<UserModel> findAll(Pageable pageable);
+    Page<UserModel> findAll(Specification<UserModel> userSpec, Pageable pageable);
 }
