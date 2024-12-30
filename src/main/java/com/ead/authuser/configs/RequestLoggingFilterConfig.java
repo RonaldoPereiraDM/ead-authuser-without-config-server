@@ -7,6 +7,8 @@ import org.springframework.web.filter.CommonsRequestLoggingFilter;
 @Configuration
 public class RequestLoggingFilterConfig {
 
+    public final static long START = System.currentTimeMillis();
+
     @Bean
     public CommonsRequestLoggingFilter logFilter(){
         var filter = new CommonsRequestLoggingFilter();

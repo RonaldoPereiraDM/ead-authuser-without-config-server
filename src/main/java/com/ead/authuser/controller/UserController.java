@@ -1,5 +1,6 @@
 package com.ead.authuser.controller;
 
+import com.ead.authuser.configs.annotations.Monitored;
 import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.models.UserModel;
 import com.ead.authuser.service.UserService;
@@ -33,6 +34,7 @@ public class UserController {
         this.userService = userService;
     }
 
+    @Monitored
     @GetMapping
     public ResponseEntity<Page<UserModel>> getAllUsers(
             SpecificationTemplate.UserSpec spec,
@@ -46,17 +48,20 @@ public class UserController {
                         linkTo(methodOn(UserController.class).getOneUser(user.getUserId())).withSelfRel()
                 );
             }
+
         }
 
         return status(OK).body(userModelPage);
     }
 
+    @Monitored
     @GetMapping("/{userId}")
     public ResponseEntity<UserModel> getOneUser(@PathVariable("userId") UUID userId) {
         Optional<UserModel> userModel = userService.findbyId(userId);
         return status(OK).body(userModel.get());
     }
 
+    @Monitored
     @DeleteMapping("/{userId}")
     public ResponseEntity<Object> deleteUser(@PathVariable("userId") UUID userId) {
         logger.debug("DELETE deleteUser userId received {} ",userId);
@@ -74,9 +79,11 @@ public class UserController {
     ) {
         logger.debug("UPDATE updateUser userId received {} ",userId);
         UserModel userModel = userService.updateUser(userRecordDto, userService.findbyId(userId).get());
+        logger.info("UPDATED updateUser userId received {} ",userId);
         return status(OK).body(userModel);
     }
 
+    @Monitored
     @PutMapping("/{userId}/password")
     public ResponseEntity<Object> updatePassword(
             @PathVariable("userId") UUID userId,
@@ -93,9 +100,11 @@ public class UserController {
             return status(CONFLICT).body("Error: Mismatched old password!");
         }
         userService.updatePassword(userRecordDto, userModelOp.get());
+        logger.info("UPDATED passwordUser userId received {} ", userId);
         return ResponseEntity.status(OK).body("Password updated sucessfully.");
     }
 
+    @Monitored
     @PutMapping("/{userId}/image")
     public ResponseEntity<Object> updateImage(
             @PathVariable("userId") UUID userId,
@@ -107,6 +116,7 @@ public class UserController {
         logger.debug("UPDATE imageUser userRecordDto received {} ", userRecordDto);
         Optional<UserModel> userModelOp = userService.findbyId(userId);
         UserModel userModel = userService.updateImage(userRecordDto, userModelOp.get());
+        logger.info("UPDATED imagedUser userId received {} ", userId);
         return status(OK).body(userModel);
     }
 

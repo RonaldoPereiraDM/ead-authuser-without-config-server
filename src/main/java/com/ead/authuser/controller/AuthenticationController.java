@@ -1,5 +1,6 @@
 package com.ead.authuser.controller;
 
+import com.ead.authuser.configs.annotations.Monitored;
 import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.service.UserService;
 import com.fasterxml.jackson.annotation.JsonView;
@@ -25,6 +26,7 @@ public class AuthenticationController {
         this.userService = userService;
     }
 
+    @Monitored
     @PostMapping("/signup")
     public ResponseEntity<Object> registerUser(
             @RequestBody

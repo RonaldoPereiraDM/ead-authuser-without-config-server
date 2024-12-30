@@ -1,5 +1,6 @@
 package com.ead.authuser.service.impl;
 
+import com.ead.authuser.configs.annotations.Monitored;
 import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.enums.UserStatus;
 import com.ead.authuser.enums.UserType;
@@ -7,6 +8,8 @@ import com.ead.authuser.exception.NotFoundException;
 import com.ead.authuser.models.UserModel;
 import com.ead.authuser.repository.UserRepository;
 import com.ead.authuser.service.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.domain.Specification;
@@ -23,34 +26,40 @@ import java.util.UUID;
 @Service
 public class UserServiceImpl implements UserService {
 
+    private Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
+
     private final UserRepository userRepository;
 
     public UserServiceImpl(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
-
+    @Monitored
     @Override
     public List<UserModel> findAll() {
         return userRepository.findAll();
     }
 
+    @Monitored
     @Override
     public Optional<UserModel> findbyId(UUID userId) {
         Optional<UserModel> byId = userRepository.findById(userId);
 
         if(byId.isEmpty()){
+            logger.warn("Error: User not found for this UUID - {}.", userId);
             throw new NotFoundException("Error: User not found.");
         }
 
         return userRepository.findById(userId);
     }
 
+    @Monitored
     @Override
     public void delete(UserModel userModel) {
         userRepository.delete(userModel);
     }
 
+    @Monitored
     @Override
     public UserModel registerUser(UserRecordDto userRecordDto) {
         var userModel = new UserModel();
@@ -62,16 +71,19 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(userModel);
     }
 
+    @Monitored
     @Override
     public boolean existsByUserName(String username) {
         return userRepository.existsByUserName(username);
     }
 
+    @Monitored
     @Override
     public boolean existsByEmail(String email) {
         return userRepository.existsByEmail(email);
     }
 
+    @Monitored
     @Override
     public UserModel updateUser(UserRecordDto userRecordDto, UserModel userModel) {
         userModel.setFullName(userRecordDto.fullName());
@@ -80,6 +92,7 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(userModel);
     }
 
+    @Monitored
     @Override
     public UserModel updatePassword(UserRecordDto userRecordDto, UserModel userModel) {
         userModel.setPassword(userRecordDto.password());
@@ -87,6 +100,7 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(userModel);
     }
 
+    @Monitored
     @Override
     public UserModel updateImage(UserRecordDto userRecordDto, UserModel userModel) {
         userModel.setImageUrl(userRecordDto.imageUrl());
@@ -94,8 +108,10 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(userModel);
     }
 
+    @Monitored
     @Override
     public Page<UserModel> findAll(Specification<UserModel> spec, Pageable pageable) {
         return userRepository.findAll(spec, pageable);
     }
+
 }
