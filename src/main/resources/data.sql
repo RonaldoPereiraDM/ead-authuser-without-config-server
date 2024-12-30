@@ -149,3 +149,18 @@ VALUES (
     NOW(),
     NOW()
 );
+-- 11
+INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
+VALUES (
+    '66d95ac3-2e75-4fee-9a6f-515d49f8caed',
+    'joao.santos',
+    'joao.santos@outlook.com',
+    'J0@oS@nt0s',
+    'joao Santos',
+    'BLOCKED',
+    'INSTRUCTOR',
+    '11998765432',
+    'https://example.com/images/fernanda_santos.gif',
+    NOW(),
+    NOW()
+);
