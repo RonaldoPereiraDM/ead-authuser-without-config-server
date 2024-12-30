@@ -5,6 +5,7 @@ import com.ead.authuser.models.UserModel;
 import com.ead.authuser.service.UserService;
 import com.ead.authuser.specification.SpecificationTemplate;
 import com.fasterxml.jackson.annotation.JsonView;
+import org.apache.logging.log4j.LogManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -12,10 +13,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.Optional;
 import java.util.UUID;
-
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import static org.springframework.http.HttpStatus.CONFLICT;
@@ -26,7 +25,7 @@ import static org.springframework.http.ResponseEntity.status;
 @RequestMapping("/users")
 public class UserController {
 
-    Logger logger = LoggerFactory.getLogger(UserController.class);
+    private Logger logger = LoggerFactory.getLogger(UserController.class);
 
     private final UserService userService;
 
@@ -60,6 +59,7 @@ public class UserController {
 
     @DeleteMapping("/{userId}")
     public ResponseEntity<Object> deleteUser(@PathVariable("userId") UUID userId) {
+        logger.debug("DELETE deleteUser userId received {} ",userId);
         userService.delete(userService.findbyId(userId).get());
         return status(OK).body("User deleted successfully.");
     }
@@ -72,6 +72,7 @@ public class UserController {
             @JsonView(UserRecordDto.UserView.UserPut.class)
             UserRecordDto userRecordDto
     ) {
+        logger.debug("UPDATE updateUser userId received {} ",userId);
         UserModel userModel = userService.updateUser(userRecordDto, userService.findbyId(userId).get());
         return status(OK).body(userModel);
     }
@@ -84,9 +85,11 @@ public class UserController {
             @JsonView(UserRecordDto.UserView.PasswordPut.class)
             UserRecordDto userRecordDto
     ) {
+        logger.debug("UPDATE passwordUser userId received {} ", userId);
         Optional<UserModel> userModelOp = userService.findbyId(userId);
 
         if (!userModelOp.get().getPassword().equals(userRecordDto.oldPassword())) {
+            logger.warn("Mismatched old password! userdId {}", userId);
             return status(CONFLICT).body("Error: Mismatched old password!");
         }
         userService.updatePassword(userRecordDto, userModelOp.get());
@@ -101,6 +104,7 @@ public class UserController {
             @JsonView(UserRecordDto.UserView.ImagePut.class)
             UserRecordDto userRecordDto
     ) {
+        logger.debug("UPDATE imageUser userRecordDto received {} ", userRecordDto);
         Optional<UserModel> userModelOp = userService.findbyId(userId);
         UserModel userModel = userService.updateImage(userRecordDto, userModelOp.get());
         return status(OK).body(userModel);

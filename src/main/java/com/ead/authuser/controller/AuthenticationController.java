@@ -17,7 +17,7 @@ import static org.springframework.http.ResponseEntity.status;
 @RequestMapping("/auth")
 public class AuthenticationController {
 
-    Logger logger = LoggerFactory.getLogger(AuthenticationController.class);
+    private Logger logger = LoggerFactory.getLogger(AuthenticationController.class);
 
     private final UserService userService;
 
@@ -32,12 +32,14 @@ public class AuthenticationController {
             @JsonView(UserRecordDto.UserView.RegistrationPost.class)
             UserRecordDto userRecordDto
     ) {
-
+        logger.debug("POST registerUser userRecordDto received {} ", userRecordDto);
         if (userService.existsByUserName(userRecordDto.username())){
+            logger.warn("Username {} is Already Taken!", userRecordDto.username());
             return status(CONFLICT).body("Error: Username is Already Taken!");
         }
 
         if (userService.existsByEmail(userRecordDto.email())){
+            logger.warn("Email {} is Already Taken!", userRecordDto.email());
             return status(CONFLICT).body("Error: Email is Already Taken!");
         }
 
