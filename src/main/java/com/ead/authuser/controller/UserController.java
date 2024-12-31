@@ -6,7 +6,6 @@ import com.ead.authuser.models.UserModel;
 import com.ead.authuser.service.UserService;
 import com.ead.authuser.specification.SpecificationTemplate;
 import com.fasterxml.jackson.annotation.JsonView;
-import org.apache.logging.log4j.LogManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -14,8 +13,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.Optional;
 import java.util.UUID;
+
+import static com.ead.authuser.specification.SpecificationTemplate.userCourseId;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import static org.springframework.http.HttpStatus.CONFLICT;
@@ -38,9 +40,12 @@ public class UserController {
     @GetMapping
     public ResponseEntity<Page<UserModel>> getAllUsers(
             SpecificationTemplate.UserSpec spec,
-            Pageable pageable
+            Pageable pageable,
+            @RequestParam(required = false) UUID courseId
     ) {
-        Page<UserModel> userModelPage = userService.findAll(spec, pageable);
+        Page<UserModel> userModelPage = (courseId != null) ?
+                userService.findAll(userCourseId(courseId).and(spec), pageable) :
+                userService.findAll(spec, pageable);;
 
         if(!userModelPage.isEmpty()){
             for (UserModel user : userModelPage.toList()){
@@ -48,7 +53,6 @@ public class UserController {
                         linkTo(methodOn(UserController.class).getOneUser(user.getUserId())).withSelfRel()
                 );
             }
-
         }
 
         return status(OK).body(userModelPage);
