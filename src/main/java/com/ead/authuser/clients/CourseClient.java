@@ -4,15 +4,18 @@ package com.ead.authuser.clients;
 import com.ead.authuser.configs.RestClientConfig;
 import com.ead.authuser.configs.annotations.Monitored;
 import com.ead.authuser.dto.CourseRecordDto;
+import com.ead.authuser.dto.ResponsePageDto;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.lang.reflect.Type;
 import java.util.UUID;
 
 @Component
@@ -39,14 +42,24 @@ public class CourseClient {
 
         String url = baseUrlCourse + pathParamUserId + pageNumber + pageSize + sort;
 
+        logger.info("Request RestClient to retrieve courses by userId: {}", userId);
+
         try {
+            return restClient.get()
+                    .uri(url)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<ResponsePageDto<CourseRecordDto>>() {});
 
         } catch (RestClientException e) {
             logger.error("Error Request RestClient with cause: {}", e.getMessage());
             throw new RuntimeException("Error Request RestClient", e);
         }
-
-        return null;
     }
+
+    /*
+
+
+
+     */
 
 }
