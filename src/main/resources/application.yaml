@@ -25,6 +25,11 @@ spring:
         ansi:
             enabled: Always # Habilita cores ANSI no console sempre
 
+ead:
+    api:
+        url:
+            course: 'http://localhost:8082/ead-course'
+
 logging:
     level:
         com.ead: TRACE # Logs mais detalhados para seu pacote específico

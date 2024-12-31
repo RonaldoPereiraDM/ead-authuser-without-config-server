@@ -1,0 +1,52 @@
+package com.ead.authuser.clients;
+
+
+import com.ead.authuser.configs.RestClientConfig;
+import com.ead.authuser.configs.annotations.Monitored;
+import com.ead.authuser.dto.CourseRecordDto;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+
+import java.util.UUID;
+
+@Component
+public class CourseClient {
+
+    private Logger logger = LogManager.getLogger(CourseClient.class);
+
+    @Value("${ead.api.url.course}")
+    private String baseUrlCourse;
+
+    private final RestClient restClient;
+
+    public CourseClient(RestClient.Builder restClientBuilder) {
+        this.restClient = restClientBuilder.build();
+    }
+
+    @Monitored
+    public Page<CourseRecordDto> getAllCoursesByUser(UUID userId, Pageable pageable){
+
+        String pathParamUserId = "/courses?userId=" + userId.toString();
+        String pageNumber = "&page=" + pageable.getPageNumber();
+        String pageSize = "&size=" + pageable.getPageSize();
+        String sort = "&sort=" + pageable.getSort().toString().replaceAll(": ", ",");
+
+        String url = baseUrlCourse + pathParamUserId + pageNumber + pageSize + sort;
+
+        try {
+
+        } catch (RestClientException e) {
+            logger.error("Error Request RestClient with cause: {}", e.getMessage());
+            throw new RuntimeException("Error Request RestClient", e);
+        }
+
+        return null;
+    }
+
+}
