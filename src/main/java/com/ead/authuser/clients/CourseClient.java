@@ -43,6 +43,7 @@ public class CourseClient {
         String url = baseUrlCourse + pathParamUserId + pageNumber + pageSize + sort;
 
         logger.info("Request RestClient to retrieve courses by userId: {}", userId);
+        logger.debug("Request URL: {}", url);
 
         try {
             return restClient.get()
