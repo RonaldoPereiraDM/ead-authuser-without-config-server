@@ -28,6 +28,7 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<maven.compiler.source>21</maven.compiler.source>
 		<specification.version>3.1.0</specification.version>
 	</properties>
 	<dependencies>

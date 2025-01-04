@@ -20,7 +20,9 @@ spring:
                 lob.non-contextual-creation: true
             properties:
                 hibernate:
-                    show_sql: true
+                    format_sql: true
+
+        show_sql: true
     output:
         ansi:
             enabled: Always # Habilita cores ANSI no console sempre

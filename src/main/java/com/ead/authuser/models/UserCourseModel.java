@@ -26,6 +26,15 @@ public class UserCourseModel implements Serializable {
     @ManyToOne(fetch = LAZY, optional = false)
     private UserModel user;
 
+    public UserCourseModel() {
+    }
+
+    public UserCourseModel(UUID id, UUID courseId, UserModel userModel) {
+        this.id = id;
+        this.courseId = courseId;
+        this.user = userModel;
+    }
+
     public UUID getId() {
         return id;
     }

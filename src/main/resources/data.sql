@@ -1,6 +1,23 @@
 DELETE FROM tb_users_courses;
 DELETE FROM tb_users;
 
+-- 0 USUÁRIO Vladimir Putin SEM CURSO
+INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
+VALUES (
+    '546f8857-1938-4c6c-934c-da689c522680',
+    'vladimir.putin',
+    'vladimir.putin@gmail.com',
+    'Vl@dimirPUT1N',
+    'Vladimir Putin',
+    'ACTIVE',
+    'USER',
+    '11987654321',
+    'https://example.com/images/joao_silva.jpg',
+    NOW(),
+    NOW()
+);
+
+
 -- 1
 INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
 VALUES (
