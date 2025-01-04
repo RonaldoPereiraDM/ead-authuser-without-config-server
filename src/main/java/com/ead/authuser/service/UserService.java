@@ -33,4 +33,6 @@ public interface UserService {
     UserModel updateImage(UserRecordDto userRecordDto, UserModel userModel);
 
     Page<UserModel> findAll(Specification<UserModel> userSpec, Pageable pageable);
+
+    UserModel registerInstructor(UserModel userModel);
 }

@@ -17,6 +17,21 @@ VALUES (
     NOW()
 );
 
+-- 0  usuário para subscrever em um curso como instrutor
+INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
+VALUES (
+           'a2d893b2-6662-4e10-b22c-6b6b823c68fb',
+           'volodymyr.zelenskyy',
+           'volodymyr.zelenskyy@gmail.com',
+           'Zelenskyy@2025',
+           'Volodymyr Zelenskyy',
+           'ACTIVE',
+           'USER',
+           '11987654321',
+           'https://example.com/images/joao_silva.jpg',
+           NOW(),
+           NOW()
+);
 
 -- 1
 INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
