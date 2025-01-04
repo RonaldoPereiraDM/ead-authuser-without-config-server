@@ -3,15 +3,16 @@ package com.ead.authuser.controller;
 import com.ead.authuser.configs.annotations.Monitored;
 import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.service.UserService;
+import com.ead.authuser.validations.UserValidator;
 import com.fasterxml.jackson.annotation.JsonView;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.Errors;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import static org.springframework.http.HttpStatus.CONFLICT;
-import static org.springframework.http.HttpStatus.OK;
+import static org.springframework.http.HttpStatus.*;
 import static org.springframework.http.ResponseEntity.status;
 
 @RestController
@@ -21,9 +22,14 @@ public class AuthenticationController {
     private Logger logger = LoggerFactory.getLogger(AuthenticationController.class);
 
     private final UserService userService;
+    private final UserValidator userValidator;
 
-    public AuthenticationController(UserService userService) {
+    public AuthenticationController(
+            UserService userService,
+            UserValidator userValidator
+    ) {
         this.userService = userService;
+        this.userValidator = userValidator;
     }
 
     @Monitored
@@ -32,17 +38,13 @@ public class AuthenticationController {
             @RequestBody
             @Validated(UserRecordDto.UserView.RegistrationPost.class)
             @JsonView(UserRecordDto.UserView.RegistrationPost.class)
-            UserRecordDto userRecordDto
+            UserRecordDto userRecordDto,
+            Errors errors
     ) {
+        userValidator.validate(userRecordDto, errors);
         logger.debug("POST registerUser userRecordDto received {} ", userRecordDto);
-        if (userService.existsByUserName(userRecordDto.username())){
-            logger.warn("Username {} is Already Taken!", userRecordDto.username());
-            return status(CONFLICT).body("Error: Username is Already Taken!");
-        }
-
-        if (userService.existsByEmail(userRecordDto.email())){
-            logger.warn("Email {} is Already Taken!", userRecordDto.email());
-            return status(CONFLICT).body("Error: Email is Already Taken!");
+        if(errors.hasErrors()) {
+            return status(BAD_REQUEST).body(errors.getAllErrors());
         }
 
         return status(OK).body(userService.registerUser(userRecordDto));
