@@ -46,6 +46,7 @@ public class UserCourseController {
             @PageableDefault(sort = "courseId", direction = Sort.Direction.ASC) Pageable peageble,
             @PathVariable("userId") UUID userId
     ) {
+        userService.findbyId(userId);
         Page<CourseRecordDto> allCoursesByUser = courseClient.getAllCoursesByUser(userId, peageble);
         return status(OK).body(allCoursesByUser);
     }
