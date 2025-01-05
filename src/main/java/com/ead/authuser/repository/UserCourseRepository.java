@@ -3,6 +3,7 @@ package com.ead.authuser.repository;
 import com.ead.authuser.models.UserCourseModel;
 import com.ead.authuser.models.UserModel;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -25,4 +26,13 @@ public interface UserCourseRepository extends JpaRepository<UserCourseModel, UUI
 	WHERE user_user_id = :userId;
 	""", nativeQuery = true)
 	List<UserCourseModel> findAllUserCoursesIntoUser(@Param("userId") UUID userId);
+
+	boolean existsByCourseId(UUID courseId);
+
+	@Modifying
+	@Query(value = """
+	DELETE FROM tb_users_courses
+	WHERE course_id = :courseId;
+	""", nativeQuery = true)
+	void deleteAllByCourseId(@Param("courseId")UUID courseId);
 }

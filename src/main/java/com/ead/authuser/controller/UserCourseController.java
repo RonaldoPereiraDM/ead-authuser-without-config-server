@@ -70,4 +70,14 @@ public class UserCourseController {
 
     }
 
+    @Monitored
+    @DeleteMapping("users/courses/{courseId}")
+    public ResponseEntity<Object> deleteUserCourse(@PathVariable("courseId") UUID courseId) {
+        if(!userCourseService.existsByCourseId(courseId)){
+            return status(NOT_FOUND).body("UserCourse not found.");
+        }
+        userCourseService.deleteAllByCourseId(courseId);
+        return status(OK).body("UserCourse deleted successfully.");
+    }
+
 }
