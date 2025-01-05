@@ -4,6 +4,8 @@ server:
         context-path: '/ead-authuser/'
 
 spring:
+    application:
+      name: ead-authuser
     datasource:
         url: jdbc:postgresql://localhost:5432/ead-authuser
         username: postgres
@@ -38,3 +40,11 @@ logging:
         root:  # Nível padrão para todos os logs não especificados
         org.springframework.web: DEBUG # Logs detalhados das requisições web
         org.hibernate: INFO  # Logs padrão do Hibernate
+
+## configurações de propriedade do eureka client
+eureka:
+    client:
+        service-url:
+           defaultZone: 'http://localhost:8761/eureka'
+    instance:
+        hostname: localhost
