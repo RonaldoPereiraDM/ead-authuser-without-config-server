@@ -411,3 +411,66 @@ VALUES (gen_random_uuid(), '9ea7ad8e-8086-42f4-b042-7f5ce587c4a0', '2d93a8c1-1a3
 
 INSERT INTO tb_users_courses (id, course_id, user_user_id)
 VALUES (gen_random_uuid(), '9ea7ad8e-8086-42f4-b042-7f5ce587c4a0', '8ba18953-9093-45b0-9509-d4cbe5806409');
+
+
+----------------   OS SCRIPTS ABAIXO DEVEM SER OS MESMOS VALORES PRESENTE NA TABELA DE ASSOCIAÇÃO USER COURSE EM COURSE   --------------------
+
+------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------ Pedro Henrique  'e1b6f1b8-c25d-40a1-9460-8c510cc478fa' está inscritos nos cursos: -------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------
+
+-------------------------------------------------    Full Stack Development   ------------------------------------------------------------------
+INSERT INTO tb_users_courses (id, user_user_id, course_id)
+values (gen_random_uuid(), 'e1b6f1b8-c25d-40a1-9460-8c510cc478fa', 'abcdef12-3456-7890-abcd-ef1234567890');
+
+------------------------------------------------   Quality Assurance Master Course   -----------------------------------------------------------
+INSERT INTO tb_users_courses (id, user_user_id, course_id)
+values (gen_random_uuid(), 'e1b6f1b8-c25d-40a1-9460-8c510cc478fa', '605b5e70-3511-4727-896e-6a54711adb1d');
+
+------------------------------------------------   DevOps Engineering Professional   -----------------------------------------------------------
+INSERT INTO tb_users_courses (id, user_user_id, course_id)
+values (gen_random_uuid(), 'e1b6f1b8-c25d-40a1-9460-8c510cc478fa', '9ea7ad8e-8086-42f4-b042-7f5ce587c4a0');
+
+------------------------------------------------   Node.js Advanced Development   --------------------------------------------------------------
+INSERT INTO tb_users_courses (id, user_user_id, course_id)
+values (gen_random_uuid(), 'e1b6f1b8-c25d-40a1-9460-8c510cc478fa', '98765432-9876-4321-abcd-123456789abc');
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------- Gabriel Oliveira  '2d93a8c1-1a34-4a06-bf1e-7f95f2252883' está inscritos nos cursos: -------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------
+
+-------------------------------------------------    Full Stack Development   ------------------------------------------------------------------
+INSERT INTO tb_users_courses (id, user_user_id, course_id)
+values (gen_random_uuid(), '2d93a8c1-1a34-4a06-bf1e-7f95f2252883', 'abcdef12-3456-7890-abcd-ef1234567890');
+
+------------------------------------------------   Quality Assurance Master Course   -----------------------------------------------------------
+INSERT INTO tb_users_courses (id, user_user_id, course_id)
+values (gen_random_uuid(), '2d93a8c1-1a34-4a06-bf1e-7f95f2252883', '605b5e70-3511-4727-896e-6a54711adb1d');
+
+------------------------------------------------   DevOps Engineering Professional   -----------------------------------------------------------
+INSERT INTO tb_users_courses (id, user_user_id, course_id)
+values (gen_random_uuid(), '2d93a8c1-1a34-4a06-bf1e-7f95f2252883', '9ea7ad8e-8086-42f4-b042-7f5ce587c4a0');
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------  Marcos Rodrigues  '8ba18953-9093-45b0-9509-d4cbe5806409' está inscritos nos cursos:  ------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------
+
+-------------------------------------------------    Full Stack Development   ------------------------------------------------------------------
+INSERT INTO tb_users_courses (id, user_user_id, course_id)
+values (gen_random_uuid(), '8ba18953-9093-45b0-9509-d4cbe5806409', 'abcdef12-3456-7890-abcd-ef1234567890');
+
+-------------------------------------------------   Product Owner Fundamentals   ---------------------------------------------------------------
+INSERT INTO tb_users_courses (id, user_user_id, course_id)
+values (gen_random_uuid(), '8ba18953-9093-45b0-9509-d4cbe5806409', '7f07fa21-9f88-45f3-8603-0d811703825d');
+
+--------------------------------------------------   GitHub Essential Training   ---------------------------------------------------------------
+INSERT INTO tb_users_courses (id, user_user_id, course_id)
+values (gen_random_uuid(), '8ba18953-9093-45b0-9509-d4cbe5806409', 'd021eb9a-5354-4dbd-ac92-983b5ae85ec6');
+
+
+
+
+
+

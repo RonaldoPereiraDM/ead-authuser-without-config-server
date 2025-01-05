@@ -33,7 +33,7 @@ public class CourseClient {
     }
 
     @Monitored
-    public Page<CourseRecordDto> getAllCoursesByUser(UUID userId, Pageable pageable){
+    public Page<CourseRecordDto> getAllCoursesByUser(UUID userId, Pageable pageable) {
 
         String pathParamUserId = "/courses?userId=" + userId.toString();
         String pageNumber = "&page=" + pageable.getPageNumber();
@@ -57,10 +57,21 @@ public class CourseClient {
         }
     }
 
-    /*
+    @Monitored
+    public void deleteUserCourseInCourse(UUID userId) {
+        String url = baseUrlCourse +  "/courses/users/" + userId;
+        logger.debug("Request URL: {}", url);
 
+        try {
+            restClient.delete()
+                    .uri(url)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException e) {
+            logger.error("Error Request RestClient with cause: {}", e.getMessage());
+            throw new RuntimeException("Error Request DELETE RestClient", e);
+        }
 
-
-     */
+    }
 
 }
