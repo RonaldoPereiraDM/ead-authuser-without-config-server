@@ -5,7 +5,9 @@ import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.enums.UserStatus;
 import com.ead.authuser.enums.UserType;
 import com.ead.authuser.exception.NotFoundException;
+import com.ead.authuser.models.UserCourseModel;
 import com.ead.authuser.models.UserModel;
+import com.ead.authuser.repository.UserCourseRepository;
 import com.ead.authuser.repository.UserRepository;
 import com.ead.authuser.service.UserService;
 import org.slf4j.Logger;
@@ -30,8 +32,14 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
 
-    public UserServiceImpl(UserRepository userRepository) {
+    private final UserCourseRepository userCourseRepository;
+
+    public UserServiceImpl(
+            UserRepository userRepository,
+            UserCourseRepository userCourseRepository
+    ) {
         this.userRepository = userRepository;
+        this.userCourseRepository = userCourseRepository;
     }
 
     @Monitored
@@ -56,6 +64,10 @@ public class UserServiceImpl implements UserService {
     @Monitored
     @Override
     public void delete(UserModel userModel) {
+        List<UserCourseModel> allUserCoursesIntoUser = userCourseRepository.findAllUserCoursesIntoUser(userModel.getUserId());
+        if(!allUserCoursesIntoUser.isEmpty()){
+            userCourseRepository.deleteAll(allUserCoursesIntoUser);
+        }
         userRepository.delete(userModel);
     }
 
