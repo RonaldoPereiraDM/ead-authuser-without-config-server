@@ -10,21 +10,19 @@ spring:
         url: jdbc:postgresql://localhost:5432/ead-authuser
         username: postgres
         password: ronaldo
-        initialization-mode: always
     sql:
         init:
             mode: always
     jpa:
         hibernate:
             ddl-auto: update
-            dialect: org.hibernate.dialect.PostgreSQLDialect
-            jdbc:
-                lob.non-contextual-creation: true
-            properties:
-                hibernate:
-                    format_sql: true
-
-        show_sql: true
+        show-sql: true
+        properties:
+            hibernate:
+                dialect: org.hibernate.dialect.PostgreSQLDialect
+                jdbc:
+                    lob:
+                        non-contextual-creation: true
     output:
         ansi:
             enabled: Always # Habilita cores ANSI no console sempre

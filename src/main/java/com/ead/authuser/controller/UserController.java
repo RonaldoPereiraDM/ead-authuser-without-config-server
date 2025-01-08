@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.ead.authuser.specification.SpecificationTemplate.userCourseId;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import static org.springframework.http.HttpStatus.CONFLICT;
@@ -40,15 +39,12 @@ public class UserController {
     @GetMapping
     public ResponseEntity<Page<UserModel>> getAllUsers(
             SpecificationTemplate.UserSpec spec,
-            Pageable pageable,
-            @RequestParam(required = false) UUID courseId
+            Pageable pageable
     ) {
-        Page<UserModel> userModelPage = (courseId != null) ?
-                userService.findAll(userCourseId(courseId).and(spec), pageable) :
-                userService.findAll(spec, pageable);;
-
-        if(!userModelPage.isEmpty()){
-            for (UserModel user : userModelPage.toList()){
+        Page<UserModel> userModelPage = userService.findAll(spec, pageable);
+        ;
+        if (!userModelPage.isEmpty()) {
+            for (UserModel user : userModelPage.toList()) {
                 user.add(
                         linkTo(methodOn(UserController.class).getOneUser(user.getUserId())).withSelfRel()
                 );
@@ -68,7 +64,7 @@ public class UserController {
     @Monitored
     @DeleteMapping("/{userId}")
     public ResponseEntity<Object> deleteUser(@PathVariable("userId") UUID userId) {
-        logger.debug("DELETE deleteUser userId received {} ",userId);
+        logger.debug("DELETE deleteUser userId received {} ", userId);
         userService.delete(userService.findbyId(userId).get());
         return status(OK).body("User deleted successfully.");
     }
@@ -81,9 +77,9 @@ public class UserController {
             @JsonView(UserRecordDto.UserView.UserPut.class)
             UserRecordDto userRecordDto
     ) {
-        logger.debug("UPDATE updateUser userId received {} ",userId);
+        logger.debug("UPDATE updateUser userId received {} ", userId);
         UserModel userModel = userService.updateUser(userRecordDto, userService.findbyId(userId).get());
-        logger.info("UPDATED updateUser userId received {} ",userId);
+        logger.info("UPDATED updateUser userId received {} ", userId);
         return status(OK).body(userModel);
     }
 
