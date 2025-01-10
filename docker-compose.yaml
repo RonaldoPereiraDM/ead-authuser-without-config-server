@@ -1,0 +1,65 @@
+# Define os serviços que serão executados
+services:
+  # Definição do serviço de banco de dados
+  database:
+    # Especifica a imagem Docker que será utilizada (PostgreSQL versão 13.1 baseada no Alpine Linux)
+    image: 'postgres:13.1-alpine'
+    # Define um nome personalizado para o container
+    container_name: postgresql-authuser
+    # Configura o container para sempre reiniciar automaticamente em caso de falha
+    restart: always
+    # Define as variáveis de ambiente necessárias para configurar o PostgreSQL
+    environment:
+      # Nome do banco de dados que será criado automaticamente
+      POSTGRES_DB: ead-authuser-v2
+      # Nome do usuário que será criado para acessar o banco
+      POSTGRES_USER: ronaldo
+      # Senha do usuário que será criada
+      POSTGRES_PASSWORD: ronaldo
+    # Configuração do mapeamento de portas
+    ports:
+      # Mapeia a porta 5434 do host (computador) para a porta 5432 do container
+      # 5432 é a porta padrão do PostgreSQL
+      - "5434:5432" # porta_da_maquina_fisica : porta_do_conteiner
+    healthcheck:
+      # Comando que verifica se o PostgreSQL está aceitando conexões
+      # pg_isready é uma ferramenta do PostgreSQL que testa a conexão
+      test: [ "CMD-SHELL", "pg_isready -U ronaldo -d ead-authuser" ]
+      # Intervalo entre as verificações
+      interval: 10s
+      # Tempo máximo de espera por cada verificação
+      timeout: 5s
+      # Número de tentativas antes de considerar falha
+      retries: 5
+      # Tempo de espera inicial antes de começar as verificações
+      start_period: 10s
+    networks:
+      - authuser-network
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin4-authuser
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ronaldo.melo@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: ronaldo
+    ports:
+      - "5050:80"
+    depends_on:
+      database:
+        # Só inicia quando o healthcheck do database indicar que está pronto
+        condition: service_healthy
+    networks:
+      - authuser-network
+
+networks:
+  authuser-network:
+    driver: bridge
+
+# Configuração das redes que o container utilizará
+#networks:
+#  # Define uma rede chamada rabbitmq-network
+#  rabbitmq-network:
+#    # Indica que esta rede já existe e foi criada externamente
+#    # Geralmente usada para comunicação com outros serviços como RabbitMQ
+#    external: true

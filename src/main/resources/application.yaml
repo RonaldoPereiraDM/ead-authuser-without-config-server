@@ -7,18 +7,19 @@ spring:
     application:
       name: ead-authuser-service
     datasource:
-        url: jdbc:postgresql://localhost:5432/ead-authuser
-        username: postgres
+        url: jdbc:postgresql://localhost:5434/ead-authuser-v2
+        username: ronaldo
         password: ronaldo
     sql:
         init:
             mode: always
     jpa:
-        hibernate:
-            ddl-auto: update
         show-sql: true
+        hibernate:
+            ddl-auto: none  # Importante: previne o Hibernate de tentar criar as tabelas
         properties:
             hibernate:
+                default_schema: ead-authuser
                 dialect: org.hibernate.dialect.PostgreSQLDialect
                 jdbc:
                     lob:
@@ -26,6 +27,39 @@ spring:
     output:
         ansi:
             enabled: Always # Habilita cores ANSI no console sempre
+    rabbitmq:
+        host: localhost
+        port: 5672
+        username: guest
+        password: guest
+    flyway:
+        #Essa propriedade serve para ativarmos o Flyway
+        enabled: true
+        locations: classpath:db/migration
+
+        #Essa propriedade para criar uma tabela com as migrações e assim ter acesso ao histórico de modificações.
+        baseline-on-migrate: true
+        user: ronaldo
+        password: ronaldo
+
+        # Lista de schemas que o Flyway irá gerenciar. Neste caso, apenas o schema 'ead-authuser'
+        schemas: ead-authuser
+
+        # Valida se as migrações aplicadas no banco correspondem aos arquivos de migração
+        # Ajuda a detectar mudanças não autorizadas nas migrações já executadas
+        validate-on-migrate: true
+
+        # Permite o uso do comando Flyway clean (que limpa todas as tabelas)
+        # CUIDADO: Em produção, isso deveria ser true para evitar deleção acidental dos dados
+        clean-disabled: false
+
+        # Permite que o Flyway crie os schemas se eles não existirem
+        # Útil durante o desenvolvimento, mas considere false em produção
+        create-schemas: true
+
+        # Schema padrão onde o Flyway irá criar sua tabela de histórico e executar migrações
+        # Deve corresponder ao schema principal da sua aplicação
+        default-schema: ead-authuser
 
 ead:
     api:
@@ -38,6 +72,8 @@ logging:
         root:  # Nível padrão para todos os logs não especificados
         org.springframework.web: DEBUG # Logs detalhados das requisições web
         org.hibernate: INFO  # Logs padrão do Hibernate
+        org.flywaydb: DEBUG
+        org.postgresql: DEBUG
 
 ## configurações de propriedade do eureka client
 eureka:

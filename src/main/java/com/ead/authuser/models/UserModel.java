@@ -14,7 +14,7 @@ import java.util.UUID;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
-@Table(name = "TB_USERS")
+@Table(name = "tb_users")
 public class UserModel extends RepresentationModel<UserModel> implements Serializable {
 
     @Serial
