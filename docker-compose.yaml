@@ -36,30 +36,16 @@ services:
     networks:
       - authuser-network
 
-  pgadmin:
-    image: dpage/pgadmin4
-    container_name: pgadmin4-authuser
-    restart: always
-    environment:
-      PGADMIN_DEFAULT_EMAIL: ronaldo.melo@gmail.com
-      PGADMIN_DEFAULT_PASSWORD: ronaldo
-    ports:
-      - "5050:80"
-    depends_on:
-      database:
-        # Só inicia quando o healthcheck do database indicar que está pronto
-        condition: service_healthy
-    networks:
-      - authuser-network
+      # Faz o contêiner que tem o PostgreSQL ser visto em outra rede, o que o torna acessível para receber conexões
+      # Neste caso o PGAdmin poderá se conectar ao banco para visualizar suas informações.
+      - ead-network
 
 networks:
   authuser-network:
+    name: authuser-network
     driver: bridge
-
-# Configuração das redes que o container utilizará
-#networks:
-#  # Define uma rede chamada rabbitmq-network
-#  rabbitmq-network:
-#    # Indica que esta rede já existe e foi criada externamente
-#    # Geralmente usada para comunicação com outros serviços como RabbitMQ
-#    external: true
+  # Define uma rede chamada rabbitmq-network
+  ead-network:
+    # Indica que esta rede já existe e foi criada externamente
+    # Geralmente usada para comunicação com outros serviços como RabbitMQ
+    external: true

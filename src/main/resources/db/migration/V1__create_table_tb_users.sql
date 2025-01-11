@@ -1,6 +1,6 @@
 CREATE TABLE tb_users
 (
-    user_id UUID NOT NULL PRIMARY KEY,
+    user_id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
     creation_date TIMESTAMP NOT NULL,
     email CHARACTER VARYING(50) NOT NULL UNIQUE,
     full_name CHARACTER VARYING(150) NOT NULL UNIQUE,
