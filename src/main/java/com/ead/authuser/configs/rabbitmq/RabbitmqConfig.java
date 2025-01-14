@@ -1,4 +1,4 @@
-package com.ead.authuser.configs;
+package com.ead.authuser.configs.rabbitmq;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -19,10 +19,6 @@ public class RabbitmqConfig {
         this.cachingConnectionFactory = cachingConnectionFactory;
     }
 
-    //Fanoult Exchange userEvent
-    @Value(value = "${ead.broker.exchange.userEvent}")
-    private String exchangeUserEvent;
-
     @Bean
     public RabbitTemplate rabbitTemplate() {
         RabbitTemplate template = new RabbitTemplate(cachingConnectionFactory);
@@ -35,12 +31,6 @@ public class RabbitmqConfig {
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
         return new Jackson2JsonMessageConverter(objectMapper);
-    }
-
-    //Fanoult Exchange userEvent
-    @Bean
-    public FanoutExchange fanoutExchange() {
-        return new FanoutExchange(exchangeUserEvent);
     }
 
 }

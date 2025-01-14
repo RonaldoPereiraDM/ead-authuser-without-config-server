@@ -1,11 +1,10 @@
 package com.ead.authuser.service.impl;
 
 import com.ead.authuser.clients.CourseClient;
-import com.ead.authuser.configs.RabbitmqConfig;
+import com.ead.authuser.configs.rabbitmq.RabbitmqConfig;
 import com.ead.authuser.configs.annotations.Monitored;
 import com.ead.authuser.dto.UserEventDto;
 import com.ead.authuser.dto.UserRecordDto;
-import com.ead.authuser.enums.ActionType;
 import com.ead.authuser.enums.UserType;
 import com.ead.authuser.exception.NotFoundException;
 import com.ead.authuser.models.UserModel;
