@@ -22,7 +22,6 @@ public class UserEventPublisher {
     private String exchangeUserEvent;
 
     public void publishUserEvent(UserEventDto userEventDto) {
-        //envia ao exchange a mensagem
         rabbitTemplate.convertAndSend(exchangeUserEvent, "", userEventDto);
         logger.info("[PUBLISHER]: user {} sended to fanult exchange: {} ", userEventDto.getUsername(), exchangeUserEvent);
     }

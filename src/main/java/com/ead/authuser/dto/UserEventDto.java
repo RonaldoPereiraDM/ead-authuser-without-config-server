@@ -4,7 +4,7 @@ import java.util.UUID;
 
 public class UserEventDto {
 
-    private UUID eventId;
+    private UUID userId;
     private String username;
     private String email;
     private String fullName;
@@ -14,12 +14,12 @@ public class UserEventDto {
     private String imageUrl;
     private String actionType;
 
-    public UUID getEventId() {
-        return eventId;
+    public UUID getUserId() {
+        return userId;
     }
 
-    public void setEventId(UUID eventId) {
-        this.eventId = eventId;
+    public void setUserId(UUID userId) {
+        this.userId = userId;
     }
 
     public String getUsername() {
