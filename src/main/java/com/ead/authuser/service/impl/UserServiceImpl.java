@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.ead.authuser.enums.ActionType.CREATE;
+import static com.ead.authuser.enums.ActionType.*;
 import static com.ead.authuser.enums.UserStatus.ACTIVE;
 import static com.ead.authuser.enums.UserType.USER;
 
@@ -37,7 +37,6 @@ public class UserServiceImpl implements UserService {
     private Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
 
     private final UserRepository userRepository;
-    private final RabbitmqConfig rabbitmqConfig;
 
     public UserServiceImpl(
             UserRepository userRepository,
@@ -45,7 +44,6 @@ public class UserServiceImpl implements UserService {
             RabbitmqConfig rabbitmqConfig,
             UserEventPublisher userEventPublisher) {
         this.userRepository = userRepository;
-        this.rabbitmqConfig = rabbitmqConfig;
         this.userEventPublisher = userEventPublisher;
     }
 
@@ -65,6 +63,7 @@ public class UserServiceImpl implements UserService {
             throw new NotFoundException("Error: User not found.");
         }
 
+        logger.info("[SERVICE] User finded with id - {}.", byId.get().getUserId());
         return userRepository.findById(userId);
     }
 
@@ -72,7 +71,9 @@ public class UserServiceImpl implements UserService {
     @Override
     public void delete(UserModel userModel) {
         userRepository.delete(userModel);
-
+        UserEventDto userEventDto = userModel.convertToUserEventDto(DELETE);
+        userEventPublisher.publishUserEvent(userEventDto);
+        logger.info("[SERVICE] User deleted");
     }
 
     @Transactional
@@ -88,6 +89,7 @@ public class UserServiceImpl implements UserService {
         userModel = userRepository.save(userModel);
         UserEventDto userEventDto = userModel.convertToUserEventDto(CREATE);
         userEventPublisher.publishUserEvent(userEventDto);
+        logger.info("[SERVICE] User saved with id {}", userModel.getUserId());
         return userModel;
     }
 
@@ -103,13 +105,18 @@ public class UserServiceImpl implements UserService {
         return userRepository.existsByEmail(email);
     }
 
+    @Transactional
     @Monitored
     @Override
     public UserModel updateUser(UserRecordDto userRecordDto, UserModel userModel) {
         userModel.setFullName(userRecordDto.fullName());
         userModel.setPhoneNumber(userRecordDto.phoneNumber());
         userModel.setLastUpdateDate(LocalDateTime.now(ZoneId.of("UTC")));
-        return userRepository.save(userModel);
+        UserModel userModelSaved = userRepository.save(userModel);
+        UserEventDto userEventDto = userModelSaved.convertToUserEventDto(UPDATE);
+        userEventPublisher.publishUserEvent(userEventDto);
+        logger.info("[SERVICE] User updated with id {}", userModel.getUserId());
+        return userModelSaved;
     }
 
     @Monitored
@@ -117,29 +124,43 @@ public class UserServiceImpl implements UserService {
     public UserModel updatePassword(UserRecordDto userRecordDto, UserModel userModel) {
         userModel.setPassword(userRecordDto.password());
         userModel.setLastUpdateDate(LocalDateTime.now(ZoneId.of("UTC")));
+        userModel = userRepository.save(userModel);
+        logger.info("[SERVICE] User password updated with id {}", userModel.getUserId());
         return userRepository.save(userModel);
     }
 
+    @Transactional
     @Monitored
     @Override
     public UserModel updateImage(UserRecordDto userRecordDto, UserModel userModel) {
         userModel.setImageUrl(userRecordDto.imageUrl());
         userModel.setLastUpdateDate(LocalDateTime.now(ZoneId.of("UTC")));
-        return userRepository.save(userModel);
+        UserModel userModelSaved = userRepository.save(userModel);
+        UserEventDto userEventDto = userModel.convertToUserEventDto(UPDATE);
+        userEventPublisher.publishUserEvent(userEventDto);
+        logger.info("[SERVICE] User image updated with id {}", userModel.getUserId());
+        return userModelSaved;
     }
 
     @Monitored
     @Override
     public Page<UserModel> findAll(Specification<UserModel> spec, Pageable pageable) {
-        return userRepository.findAll(spec, pageable);
+        Page<UserModel> all = userRepository.findAll(spec, pageable);
+        logger.info("[SERVICE] Users finded {}", all.get());
+        return all;
     }
 
+    @Transactional
     @Monitored
     @Override
     public UserModel registerInstructor(UserModel userModel) {
         userModel.setUserType(UserType.INSTRUCTOR);
         userModel.setLastUpdateDate(LocalDateTime.now(ZoneId.of("UTC")));
-        return userRepository.save(userModel);
+        UserModel userModelSaved = userRepository.save(userModel);
+        UserEventDto userEventDto = userModel.convertToUserEventDto(UPDATE);
+        userEventPublisher.publishUserEvent(userEventDto);
+        logger.info("[SERVICE] Instructor user saved with id {}", userModelSaved.getUserId());
+        return userModelSaved;
     }
 
 }
