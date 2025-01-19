@@ -24,7 +24,7 @@ services:
     healthcheck:
       # Comando que verifica se o PostgreSQL está aceitando conexões
       # pg_isready é uma ferramenta do PostgreSQL que testa a conexão
-      test: [ "CMD-SHELL", "pg_isready -U ronaldo -d ead-authuser" ]
+      test: [ "CMD-SHELL", "pg_isready -U ronaldo -d ead-authuser-v2 -p 5432" ]
       # Intervalo entre as verificações
       interval: 10s
       # Tempo máximo de espera por cada verificação
@@ -33,6 +33,10 @@ services:
       retries: 5
       # Tempo de espera inicial antes de começar as verificações
       start_period: 10s
+    #esta configuração foi necessária pq o flyway tentar acessar um sql que não existe
+    #usando a config abaixo eu garanto que o flyway use o squema correto
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
       - authuser-network
 
