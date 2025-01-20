@@ -5,17 +5,21 @@ import com.ead.authuser.configs.RestClientConfig;
 import com.ead.authuser.configs.annotations.Monitored;
 import com.ead.authuser.dto.CourseRecordDto;
 import com.ead.authuser.dto.ResponsePageDto;
+import io.github.resilience4j.retry.annotation.Retry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Component
@@ -32,6 +36,7 @@ public class CourseClient {
         this.restClient = restClientBuilder.build();
     }
 
+    @Retry(name = "retryInstance", fallbackMethod = "retryFallback")
     @Monitored
     public Page<CourseRecordDto> getAllCoursesByUser(UUID userId, Pageable pageable) {
 
@@ -57,5 +62,10 @@ public class CourseClient {
         }
     }
 
+    public Page<CourseRecordDto> retryFallback(UUID userId, Pageable pageable, Throwable throwable) {
+        logger.error("Inside retry retryfallback: cause {}", throwable.toString());
+        List<CourseRecordDto> searchResults = new ArrayList<>();
+        return new PageImpl<>(searchResults);
+    }
 
 }

@@ -16,6 +16,7 @@ services:
       POSTGRES_USER: ronaldo
       # Senha do usuário que será criada
       POSTGRES_PASSWORD: ronaldo
+    command: -p 5432  # Comando que altera a porta do PostgreSQL
     # Configuração do mapeamento de portas
     ports:
       # Mapeia a porta 5434 do host (computador) para a porta 5432 do container
