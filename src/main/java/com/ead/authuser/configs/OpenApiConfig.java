@@ -45,7 +45,7 @@ public class OpenApiConfig {
     public OpenAPI api() {
         ServerVariable serverVariable = new ServerVariable()._enum(Arrays.asList("https", "http"))._default("https");
         ServerVariables protocolo = new ServerVariables().addServerVariable("Protocolo", serverVariable);
-        Server variables = new Server().url("{Protocolo}://" + apiURLBase + "/" + contextPath).variables(protocolo);
+        Server variables = new Server().url(apiURLBase  + contextPath).variables(protocolo);
         List<Server> servers = Collections.singletonList(variables);
 
         return new OpenAPI().servers(servers).info(apiData());
