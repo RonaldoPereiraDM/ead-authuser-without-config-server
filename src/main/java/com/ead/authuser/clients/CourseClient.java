@@ -1,10 +1,10 @@
 package com.ead.authuser.clients;
 
 
-import com.ead.authuser.configs.RestClientConfig;
 import com.ead.authuser.configs.annotations.Monitored;
 import com.ead.authuser.dto.CourseRecordDto;
 import com.ead.authuser.dto.ResponsePageDto;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -37,6 +36,7 @@ public class CourseClient {
     }
 
     @Retry(name = "retryInstance", fallbackMethod = "retryFallback")
+    @CircuitBreaker(name = "circuitbreakerInstance", fallbackMethod = "circuitBreakerFallback")
     @Monitored
     public Page<CourseRecordDto> getAllCoursesByUser(UUID userId, Pageable pageable) {
 
@@ -49,7 +49,6 @@ public class CourseClient {
 
         logger.info("Request RestClient to retrieve courses by userId: {}", userId);
         logger.debug("Request URL: {}", url);
-
         try {
             return restClient.get()
                     .uri(url)
@@ -64,6 +63,12 @@ public class CourseClient {
 
     public Page<CourseRecordDto> retryFallback(UUID userId, Pageable pageable, Throwable throwable) {
         logger.error("Inside retry retryfallback: cause {}", throwable.toString());
+        List<CourseRecordDto> searchResults = new ArrayList<>();
+        return new PageImpl<>(searchResults);
+    }
+
+    public Page<CourseRecordDto> circuitBreakerFallback(UUID userId, Pageable pageable, Throwable throwable) {
+        logger.error("Inside circuit breaker fallback: cause {}", throwable.getMessage());
         List<CourseRecordDto> searchResults = new ArrayList<>();
         return new PageImpl<>(searchResults);
     }
