@@ -1,22 +1,36 @@
 package com.ead.authuser.controller;
 
 import com.ead.authuser.configs.annotations.Monitored;
+import com.ead.authuser.dto.ResponsePageUserDto;
 import com.ead.authuser.dto.UserRecordDto;
+import com.ead.authuser.enums.UserStatus;
+import com.ead.authuser.exception.ErrorRecordResponse;
 import com.ead.authuser.models.UserModel;
 import com.ead.authuser.service.UserService;
 import com.ead.authuser.specification.SpecificationTemplate;
 import com.fasterxml.jackson.annotation.JsonView;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
+import static io.swagger.v3.oas.annotations.enums.ParameterIn.QUERY;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import static org.springframework.http.HttpStatus.CONFLICT;
@@ -25,9 +39,10 @@ import static org.springframework.http.ResponseEntity.status;
 
 @RestController
 @RequestMapping("/users")
+@Tag(name = "User Controller")
 public class UserController {
 
-    private Logger logger = LoggerFactory.getLogger(UserController.class);
+    private final Logger logger = LoggerFactory.getLogger(UserController.class);
 
     private final UserService userService;
 
@@ -37,21 +52,105 @@ public class UserController {
 
     @Monitored
     @GetMapping
-    public ResponseEntity<Page<UserModel>> getAllUsers(
-            SpecificationTemplate.UserSpec spec,
-            Pageable pageable
+    @Operation(
+            summary = "Buscar todos os usuários.",
+            description = """
+                    End point responsável buscar todos os dados de usuário.
+                    Há opções de refino das buscas com base em filtros (não obrigatórios): userType, userStatus, email, userName, fullName, sort e courseId.
+                    Esta API suporta paginação.
+                    """
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Retorna todos os usuários salvos através de paginação.",
+                    content = @Content(
+                            schema = @Schema(implementation = ResponsePageUserDto.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Erro interno do sistema",
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                    )
+            )
+    })
+    @Parameters({
+            @Parameter(
+                    in = QUERY,
+                    name = "userType",
+                    description = "Filtra usuários pelo tipo de usuário no sistema",
+                    required = false,
+                    examples = {
+                            @ExampleObject(name = "Usuário", value = "USER"),
+                            @ExampleObject(name = "Estudante", value = "STUDENT"),
+                            @ExampleObject(name = "Instrutor", value = "INSTRUCTOR")
+                    }
+
+            ),
+            @Parameter(
+                    in = QUERY,
+                    name = "size",
+                    description = "Tamanho da página (quantidade de elementos por página).",
+                    required = false,
+                    example = "1"
+            ),
+            @Parameter(
+                    in = QUERY,
+                    name = "page",
+                    description = "Número da página desejada na paginação (zero-based, começa em 0). Ex: página 1 = 0, página 2 = 1",
+                    required = false,
+                    examples = {
+                            @ExampleObject(name = "Página 1", value = "0"),
+                            @ExampleObject(name = "Página 2", value = "1"),
+                            @ExampleObject(name = "Página 3", value = "2")
+                    }
+            ),
+            @Parameter(
+                    in = QUERY,
+                    name = "sort",
+                    description =  """
+                                    Ordenação dos resultados no formato: 'creationDate,desc' ou 'creationDate,asc'.
+                                    Onde 'desc' ordena do mais recente ao mais antigo e 'asc' do mais antigo ao mais recente.
+                                    A ordenação é feita com base no dia de registro no sistema (atributo 'creationDate') do usuário
+                                    """,
+                    required = false,
+                    examples = {
+                            @ExampleObject(name = "Ordenação de usuários mais recente", value = "creationDate,asc"),
+                            @ExampleObject(name = "Ordenação de usuários mais antiga", value = "creationDate,desc"),
+                    }
+            ),
+            @Parameter(
+                    in = QUERY,
+                    name = "email",
+                    description = "Filtra usuários com base no email cadastrado ou pelo dominío do email usado",
+                    required = false,
+                    examples = {
+                            @ExampleObject(name = "Email cadastrado", value = "ronaldo.melo@gmail.com"),
+                            @ExampleObject(name = "Domínio de email usado", value = "@gmail"),
+                    }
+            ),
+            @Parameter(
+                    in = QUERY,
+                    name = "courseId",
+                    description = "Retorna todos os usuários de um curso",
+                    required = false,
+                    example = "abcdef12-3456-7890-abcd-ef1234567890"
+            )
+    })
+    public ResponseEntity<ResponsePageUserDto> getAllUsers(
+            @Parameter(hidden = true) SpecificationTemplate.UserSpec spec,
+            @Parameter(hidden = true) Pageable pageable
     ) {
         Page<UserModel> userModelPage = userService.findAll(spec, pageable);
-        ;
+        ResponsePageUserDto responsePageUserDto = null;
+
         if (!userModelPage.isEmpty()) {
-            for (UserModel user : userModelPage.toList()) {
-                user.add(
-                        linkTo(methodOn(UserController.class).getOneUser(user.getUserId())).withSelfRel()
-                );
-            }
+            responsePageUserDto = new ResponsePageUserDto(userModelPage);
         }
 
-        return status(OK).body(userModelPage);
+        return status(OK).body(responsePageUserDto);
     }
 
     @Monitored

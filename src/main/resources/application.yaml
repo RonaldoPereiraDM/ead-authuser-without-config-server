@@ -84,8 +84,60 @@ eureka:
         hostname: localhost
 
 resilience4j:
+    circuitbreaker:
+        instances:
+            # Nome da instância do Circuit Breaker
+            circuitbreakerInstance:
+                # Define o tamanho da janela deslizante que será usada para
+                # registrar as chamadas. Neste caso, são 30 unidades de tempo
+                sliding-window-size: 30
+
+                # Número máximo de chamadas permitidas quando o circuito está
+                # no estado HALF-OPEN (semi-aberto). Após 2 chamadas bem-sucedidas,
+                # o circuito volta ao estado CLOSED (fechado)
+                permitted-number-of-calls-in-half-open-state: 2
+
+                # Tipo da janela deslizante: TIME_BASED significa que a janela
+                # é baseada em tempo (também poderia ser COUNT_BASED para contagem de requisições)
+                sliding-window-type: TIME_BASED
+
+                # Número mínimo de chamadas necessárias antes que o Circuit Breaker
+                # possa calcular a taxa de erro. Neste caso, precisamos de pelo menos
+                # 2 chamadas para começar a análise
+                minimum-number-of-calls: 2
+
+                # Tempo que o Circuit Breaker permanecerá no estado OPEN (aberto)
+                # antes de tentar mudar para HALF-OPEN. Neste caso, 15 segundos
+                wait-duration-in-open-state:
+                    seconds: 15
+
+                # Porcentagem de falhas permitidas antes de abrir o circuito
+                # Se 80% das requisições falharem dentro da janela deslizante,
+                # o circuito abrirá (estado OPEN)
+                failure-rate-threshold: 80
     retry:
         instances:
             retryInstance:
                 maxAttempts: 3
                 waitDuration: 5s
+
+openapi:
+    api:
+        info:
+            title: EAD Authuser
+            description: API responsável por trazer dados de usuários e realizar operações sobre usuário.
+            contact:
+                name: Ronaldo Melo
+                url: https://ronaldomelo.com.br
+                email: ronaldo.pereira.dm@gmail.com
+        url:
+            base: localhost:${server.port}
+
+springdoc:
+    api-docs:
+        enabled: true
+        path: /api-docs
+    swagger-ui:
+        path: /swagger-ui.html
+        operationsSorter: method
+        tagsSorter: alpha

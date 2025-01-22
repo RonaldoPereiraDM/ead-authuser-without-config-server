@@ -5,6 +5,12 @@ import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.service.UserService;
 import com.ead.authuser.validations.UserValidator;
 import com.fasterxml.jackson.annotation.JsonView;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -17,9 +23,10 @@ import static org.springframework.http.ResponseEntity.status;
 
 @RestController
 @RequestMapping("/auth")
+@Tag(name = "Authentication Controller")
 public class AuthenticationController {
 
-    private Logger logger = LoggerFactory.getLogger(AuthenticationController.class);
+    private final Logger logger = LoggerFactory.getLogger(AuthenticationController.class);
 
     private final UserService userService;
     private final UserValidator userValidator;
@@ -32,6 +39,19 @@ public class AuthenticationController {
         this.userValidator = userValidator;
     }
 
+    @Operation(
+            summary = "Salvar dados de um novo usuário",
+            description = "End point responsável por salva dados de um novo usuário"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Retorna os dados de um novo usuário salvo",
+                    content = @Content(
+                            schema = @Schema(implementation = UserRecordDto.class)
+                    )
+            )
+    })
     @Monitored
     @PostMapping("/signup")
     public ResponseEntity<Object> registerUser(
