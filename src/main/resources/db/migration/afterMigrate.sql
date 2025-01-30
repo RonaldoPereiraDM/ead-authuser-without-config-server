@@ -467,3 +467,7 @@ VALUES (
 -- --------------------------------------------------   GitHub Essential Training   ---------------------------------------------------------------
 -- INSERT INTO tb_users_courses (id, user_user_id, course_id)
 -- values (gen_random_uuid(), '8ba18953-9093-45b0-9509-d4cbe5806409', 'd021eb9a-5354-4dbd-ac92-983b5ae85ec6');
+
+INSERT INTO tb_roles (role_name)
+INSERT INTO tb_roles (role_name)
+VALUES ('ROLE_USER'), ('ROLE_STUDENT'), ('ROLE_ADMIN'), ('ROLE_INSTRUCTOR');
