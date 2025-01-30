@@ -1,6 +1,7 @@
 package com.ead.authuser.models;
 
 import com.ead.authuser.enums.RoleType;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 
@@ -23,6 +24,7 @@ public class RoleModel implements GrantedAuthority, Serializable {
     @Column(nullable = false, unique = true, length = 30)
     private RoleType roleName;
 
+    @JsonIgnore
     @Override
     public String getAuthority() {
         return this.roleName.name();

@@ -1,15 +1,15 @@
 package com.ead.authuser.service.impl;
 
-import com.ead.authuser.clients.CourseClient;
-import com.ead.authuser.configs.rabbitmq.RabbitmqConfig;
 import com.ead.authuser.configs.annotations.Monitored;
 import com.ead.authuser.dto.UserEventDto;
 import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.enums.UserType;
 import com.ead.authuser.exception.NotFoundException;
+import com.ead.authuser.models.RoleModel;
 import com.ead.authuser.models.UserModel;
 import com.ead.authuser.publisher.UserEventPublisher;
 import com.ead.authuser.repository.UserRepository;
+import com.ead.authuser.service.RoleService;
 import com.ead.authuser.service.UserService;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
@@ -18,6 +18,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -27,24 +28,30 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static com.ead.authuser.enums.ActionType.*;
+import static com.ead.authuser.enums.RoleType.ROLE_USER;
 import static com.ead.authuser.enums.UserStatus.ACTIVE;
 import static com.ead.authuser.enums.UserType.USER;
 
 @Service
 public class UserServiceImpl implements UserService {
 
-    private final UserEventPublisher userEventPublisher;
     private Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
 
+    private final UserEventPublisher userEventPublisher;
     private final UserRepository userRepository;
+    private final RoleService roleService;
+    private final PasswordEncoder passwordEncoder;
 
     public UserServiceImpl(
             UserRepository userRepository,
-            CourseClient courseClient,
-            RabbitmqConfig rabbitmqConfig,
-            UserEventPublisher userEventPublisher) {
+            UserEventPublisher userEventPublisher,
+            RoleService roleService,
+            PasswordEncoder passwordEncoder
+    ) {
         this.userRepository = userRepository;
         this.userEventPublisher = userEventPublisher;
+        this.roleService = roleService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Monitored
@@ -86,6 +93,10 @@ public class UserServiceImpl implements UserService {
         userModel.setUserType(USER);
         userModel.setCreationDate(LocalDateTime.now(ZoneId.of("UTC")));
         userModel.setLastUpdateDate(LocalDateTime.now(ZoneId.of("UTC")));
+        RoleModel roleName = roleService.findByRoleName(ROLE_USER);
+        String encodedPassword = passwordEncoder.encode(userModel.getPassword());
+        userModel.setPassword(encodedPassword);
+        userModel.getRoles().add(roleName);
         userModel = userRepository.save(userModel);
         UserEventDto userEventDto = userModel.convertToUserEventDto(CREATE);
         userEventPublisher.publishUserEvent(userEventDto);

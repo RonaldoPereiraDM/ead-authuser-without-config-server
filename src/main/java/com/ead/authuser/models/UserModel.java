@@ -6,6 +6,7 @@ import com.ead.authuser.enums.UserStatus;
 import com.ead.authuser.enums.UserType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import org.springframework.beans.BeanUtils;
 import org.springframework.hateoas.RepresentationModel;
@@ -13,6 +14,8 @@ import org.springframework.hateoas.RepresentationModel;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -34,7 +37,7 @@ public class UserModel extends RepresentationModel<UserModel> implements Seriali
     private String email;
 
     @JsonIgnore
-    @Column(nullable = false, unique = true, length = 20)
+    @Column(nullable = false, unique = true, length = 255)
     private String password;
 
     @Column(nullable = false, unique = true, length = 150)
@@ -61,6 +64,20 @@ public class UserModel extends RepresentationModel<UserModel> implements Seriali
     //@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss")
     @Column(nullable = false)
     private LocalDateTime lastUpdateDate;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @ManyToMany(fetch = FetchType.LAZY)
+    //Define a tabela intermediária que será usada para mapear o relacionamento
+    // É necessária porque um relacionamento many-to-many precisa de uma tabela
+    @JoinTable(
+            //Define o nome da tabela intermediária no banco de dados
+            name = "TB_USERS_ROLES",
+            //Especifica a coluna na tabela intermediária que referencia a entidade principal (User), será a coluna que armazena o ID do usuário
+            joinColumns = @JoinColumn(name = "user_id"),
+            //Especifica a coluna na tabela intermediária que referencia a entidade relacionada (Role)
+            inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
+    private Set<RoleModel> roles = new HashSet<>();
 
     public UserEventDto convertToUserEventDto(ActionType actionType) {
         UserEventDto userEventDto = new UserEventDto();
@@ -159,4 +176,19 @@ public class UserModel extends RepresentationModel<UserModel> implements Seriali
         this.lastUpdateDate = lastUpdateDate;
     }
 
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public Set<RoleModel> getRoles() {
+        return roles;
+    }
+
+    public void setRoles(Set<RoleModel> roles) {
+        this.roles = roles;
+    }
 }

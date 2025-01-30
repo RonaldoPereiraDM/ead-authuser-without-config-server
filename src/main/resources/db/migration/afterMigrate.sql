@@ -1,364 +1,332 @@
 DELETE FROM tb_users;
 
--- 0 USUÁRIO Vladimir Putin SEM CURSO
 INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           '546f8857-1938-4c6c-934c-da689c522680',
-           'vladimir.putin',
-           'vladimir.putin@gmail.com',
-           'Vl@dimirPUT1N',
-           'Vladimir Putin',
-           'ACTIVE',
-           'USER',
-           '11987654321',
-           'https://example.com/images/joao_silva.jpg',
-           NOW(),
-           NOW()
-       );
-
--- 0  usuário para subscrever em um curso como instrutor
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           'a2d893b2-6662-4e10-b22c-6b6b823c68fb',
-           'volodymyr.zelenskyy',
-           'volodymyr.zelenskyy@gmail.com',
-           'Zelenskyy@2025',
-           'Volodymyr Zelenskyy',
-           'ACTIVE',
-           'USER',
-           '11987654321',
-           'https://example.com/images/joao_silva.jpg',
-           NOW(),
-           NOW()
-       );
-
+VALUES
 -- 1
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           '55d956b5-0ca0-450f-b6da-a9f7476c62c3',
-           'joao.silva',
-           'joao.silva@gmail.com',
-           'P@$$wOrd1',
-           'João da Silva',
-           'ACTIVE',
-           'ADMIN',
-           '11987654321',
-           'https://example.com/images/joao_silva.jpg',
-           NOW(),
-           NOW()
-       );
+(
+    '55d956b5-0ca0-450f-b6da-a9f7476c62c3',
+    'joao.silva',
+    'joao.silva@gmail.com',
+    '{bcrypt}$2a$10$AmKzf.LiQDUrz6Eqw4C4ne4CpPbqJNxHPnCSnau4P1h4w.dCuM3Iq',
+    'João da Silva',
+    'ACTIVE',
+    'ADMIN',
+    '11987654321',
+    'https://example.com/images/joao_silva.jpg',
+    NOW(),
+    NOW()
+),
 -- 2
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           '0c9521d0-69de-467c-a588-031e3db33263',
-           'maria.souza',
-           'maria.souza@outlook.com',
-           'S3cr3t!',
-           'Maria Souza',
-           'BLOCKED',
-           'USER',
-           '11912345678',
-           'https://example.com/images/maria_souza.png',
-           NOW(),
-           NOW()
-       );
+(
+    '0c9521d0-69de-467c-a588-031e3db33263',
+    'maria.souza',
+    'maria.souza@outlook.com',
+    '{bcrypt}$2a$10$3vr3HMh4Gigyz3bc1YkP9OlALVxHSevfch..hgE8AykjrPxoeg0Y.',
+    'Maria Souza',
+    'BLOCKED',
+    'USER',
+    '11912345678',
+    'https://example.com/images/maria_souza.png',
+    NOW(),
+    NOW()
+),
 -- 3
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           'e1b6f1b8-c25d-40a1-9460-8c510cc478fa',
-           'pedro.henrique',
-           'pedro.henrique@yahoo.com',
-           'P3dr0_H3nr1qu3',
-           'Pedro Henrique',
-           'ACTIVE',
-           'STUDENT',
-           '11998765432',
-           'https://example.com/images/pedro_henrique.gif',
-           NOW(),
-           NOW()
-       );
+(
+    'e1b6f1b8-c25d-40a1-9460-8c510cc478fa',
+    'pedro.henrique',
+    'pedro.henrique@yahoo.com',
+    '{bcrypt}$2a$10$EkIQRYM2f9b1.SCICpsJxeiTFDlZZNCKoS0/RTbaU3btCbVOFTlny',
+    'Pedro Henrique',
+    'ACTIVE',
+    'STUDENT',
+    '11998765432',
+    'https://example.com/images/pedro_henrique.gif',
+    NOW(),
+    NOW()
+),
 -- 4
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           'e4258f17-4259-4df6-810a-967025175fd8',
-           'ana.julia',
-           'ana.julia@gmail.com',
-           'An@Ju_123',
-           'Ana Julia',
-           'ACTIVE',
-           'INSTRUCTOR',
-           '11956789012',
-           'https://example.com/images/ana_julia.jpeg',
-           NOW(),
-           NOW()
-       );
+(
+    'e4258f17-4259-4df6-810a-967025175fd8',
+    'ana.julia',
+    'ana.julia@gmail.com',
+    '{bcrypt}$2a$10$/j2mLJJoZ3VcHjtcO2gSIO.PcYmyXYESMNLmS5GFbaX3hUcbKJYHC',
+    'Ana Julia',
+    'ACTIVE',
+    'INSTRUCTOR',
+    '11956789012',
+    'https://example.com/images/ana_julia.jpeg',
+    NOW(),
+    NOW()
+),
 -- 5
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           'cb145ce3-011f-49f6-beb4-4f28da3518a4',
-           'carlos.alberto',
-           'carlos.alberto@outlook.com',
-           'C@rl0s_Alb3rt0',
-           'Carlos Alberto',
-           'BLOCKED',
-           'ADMIN',
-           '11978901234',
-           'https://example.com/images/carlos_alberto.png',
-           NOW(),
-           NOW()
-       );
+(
+    'cb145ce3-011f-49f6-beb4-4f28da3518a4',
+    'carlos.alberto',
+    'carlos.alberto@outlook.com',
+    '{bcrypt}$2a$10$ls3Mz9NhgtSCI4d0rnIcM.0vKr1ybBZoSZXWYGZOIkAlYADjLlK9a',
+    'Carlos Alberto',
+    'BLOCKED',
+    'ADMIN',
+    '11978901234',
+    'https://example.com/images/carlos_alberto.png',
+    NOW(),
+    NOW()
+),
 -- 6
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           '8d9c89a5-6e67-4814-82aa-d1d5d57af502',
-           'isabela.martins',
-           'isabela.martins@yahoo.com',
-           '1s@b3l@M@rt1ns',
-           'Isabela Martins',
-           'ACTIVE',
-           'USER',
-           '11987654321',
-           'https://example.com/images/isabela_martins.jpg',
-           NOW(),
-           NOW()
-       );
+(
+    '8d9c89a5-6e67-4814-82aa-d1d5d57af502',
+    'isabela.martins',
+    'isabela.martins@yahoo.com',
+    '{bcrypt}$2a$10$oK51Vcxeat33smaXkqUO9.9z/WkAovmWtQeoGjjsMurgs8el3wXDm',
+    'Isabela Martins',
+    'ACTIVE',
+    'USER',
+    '11987654321',
+    'https://example.com/images/isabela_martins.jpg',
+    NOW(),
+    NOW()
+),
 -- 7
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           '2d93a8c1-1a34-4a06-bf1e-7f95f2252883',
-           'gabriel.oliveira',
-           'gabriel.oliveira@gmail.com',
-           'G@br1el_0l1v31r@',
-           'Gabriel Oliveira',
-           'ACTIVE',
-           'STUDENT',
-           '11912345678',
-           'https://example.com/images/gabriel_oliveira.png',
-           NOW(),
-           NOW()
-       );
+(
+    '2d93a8c1-1a34-4a06-bf1e-7f95f2252883',
+    'gabriel.oliveira',
+    'gabriel.oliveira@gmail.com',
+    '{bcrypt}$2a$10$u8HAFOSJiG/Syh91/cDdsu5yvvJK7rCoPlH84iosh0T4Xrwe4yNlq',
+    'Gabriel Oliveira',
+    'ACTIVE',
+    'STUDENT',
+    '11912345678',
+    'https://example.com/images/gabriel_oliveira.png',
+    NOW(),
+    NOW()
+),
 -- 8
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           'f5b167c5-f207-468a-a933-68fc6a86122a',
-           'fernanda.santos',
-           'fernanda.santos@outlook.com',
-           'F3rn@nd@S@nt0s',
-           'Fernanda Santos',
-           'BLOCKED',
-           'INSTRUCTOR',
-           '11998765432',
-           'https://example.com/images/fernanda_santos.gif',
-           NOW(),
-           NOW()
-       );
+(
+    'f5b167c5-f207-468a-a933-68fc6a86122a',
+    'fernanda.santos',
+    'fernanda.santos@outlook.com',
+    '{bcrypt}$2a$10$LvZZte1QonVJKT.ynwVik.1cSKHZeMmcDEso7f2O2g58CC00pgawC',
+    'Fernanda Santos',
+    'BLOCKED',
+    'INSTRUCTOR',
+    '11998765432',
+    'https://example.com/images/fernanda_santos.gif',
+    NOW(),
+    NOW()
+),
 -- 9
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           'c3792198-01b1-43ec-8fd0-76c0a3633523',
-           'julia.ferreira',
-           'julia.ferreira@yahoo.com',
-           'Jul1@F3rr31r@',
-           'Julia Ferreira',
-           'ACTIVE',
-           'USER',
-           '11956789012',
-           'https://example.com/images/julia_ferreira.jpeg',
-           NOW(),
-           NOW()
-       );
--- 10
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           '8ba18953-9093-45b0-9509-d4cbe5806409',
-           'marcos.rodrigues',
-           'marcos.rodrigues@gmail.com',
-           'M@rc0s_R0dr1gu3s',
-           'Marcos Rodrigues',
-           'ACTIVE',
-           'STUDENT',
-           '11978901234',
-           'https://example.com/images/marcos_rodrigues.png',
-           NOW(),
-           NOW()
-       );
+(
+    'c3792198-01b1-43ec-8fd0-76c0a3633523',
+    'julia.ferreira',
+    'julia.ferreira@yahoo.com',
+    '{bcrypt}$2a$10$RdopjvDHg9oc3YDrYwX6yeP6enSox.dv3dCAYdBuM1QkJZBxHc/TO',
+    'Julia Ferreira',
+    'ACTIVE',
+    'USER',
+    '11956789012',
+    'https://example.com/images/julia_ferreira.jpeg',
+    NOW(),
+    NOW()
+),
+--10
+(
+    '8ba18953-9093-45b0-9509-d4cbe5806409',
+    'marcos.rodrigues',
+    'marcos.rodrigues@gmail.com',
+    '{bcrypt}$2a$10$2jv48.VLmDSoasfLANvKFOHWIqdNfTVA6E9DCbtJids7TH9y6VdJq',
+    'Marcos Rodrigues',
+    'ACTIVE',
+    'STUDENT',
+    '11978901234',
+    'https://example.com/images/marcos_rodrigues.png',
+    NOW(),
+    NOW()
+),
 -- 11
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           '66d95ac3-2e75-4fee-9a6f-515d49f8caed',
-           'carlos.silva',
-           'carlos.silva@outlook.com',
-           'C@rl0sS1lv@',
-           'Carlos Silva',
-           'BLOCKED',
-           'INSTRUCTOR',
-           '11998765432',
-           'https://example.com/images/carlos_silva.gif',
-           NOW(),
-           NOW()
-       );
+(
+    '66d95ac3-2e75-4fee-9a6f-515d49f8caed',
+    'carlos.silva',
+    'carlos.silva@outlook.com',
+    '{bcrypt}$2a$10$RiL1.Ay6Dh53pTdwA.ftKe6Eyp/3jFqwuDUxOsqDQ95IMcez0VhGi',
+    'Carlos Silva',
+    'BLOCKED',
+    'INSTRUCTOR',
+    '11998765432',
+    'https://example.com/images/carlos_silva.gif',
+    NOW(),
+    NOW()
+),
 
 -----------------------------------------  APENAS USUÁRIOS ESTUDANTES  -----------------------------------------
+--12
+(
+    '2291fdc7-3c3f-47a7-8fa1-eae75045e2a2',
+    'maria.eduarda',
+    'maria.eduarda@yahoo.com',
+    '{bcrypt}$2a$10$bXTqEydlmQlxJ45Fh1QIWuS1LQ2JcJNomgEwf9Fpr9e3y7u83TjVi',
+    'Maria Eduarda',
+    'ACTIVE',
+    'STUDENT',
+    '11998765432',
+    'https://example.com/images/maria_eduarda.gif',
+    NOW(),
+    NOW()
+),
+--13
+(
+    'b595f4cf-164d-4f7e-ba3b-470e830f3594',
+    'maria.silva',
+    'maria.silva@gmail.com',
+    '{bcrypt}$2a$10$ABI/SsM2K5uWVhA9uxpupOWuicAthlRf.6.74SNmLjOKV7.LeFvZu',
+    'Maria Silva',
+    'ACTIVE',
+    'STUDENT',
+    '11987654321',
+    'https://example.com/images/maria_silva.jpg',
+    NOW(),
+    NOW()
+),
+--14
+(
+    '9bc86cdb-4dec-4ee2-96ba-2abda5e7bc58',
+    'joao.santos',
+    'joao.santos@hotmail.com',
+    '{bcrypt}$2a$10$Sd9MZccE/i0zJoXtveqdJezheVRf9Wj4IMTRPk.ec725gs8cX60F2',
+    'João Santos',
+    'ACTIVE',
+    'STUDENT',
+    '11976543210',
+    'https://example.com/images/joao_santos.png',
+    NOW(),
+    NOW()
+),
+--15
+(
+    '0c82de28-d528-4043-a955-f0a1a03ef2a8',
+    'ana.oliveira',
+    'ana.oliveira@outlook.com',
+    '{bcrypt}$2a$10$vlo/Mc2w3D3piZV8X5IRZeKWTZKENls8owxK1awgiNQYpw4PeoL9K',
+    'Ana Oliveira',
+    'ACTIVE',
+    'STUDENT',
+    '11965432109',
+    'https://example.com/images/ana_oliveira.jpg',
+    NOW(),
+    NOW()
+),
+--16
+(
+    'c06071ee-c2f4-4ed6-a77b-0e9337ae6651',
+    'lucas.ferreira',
+    'lucas.ferreira@gmail.com',
+    '{bcrypt}$2a$10$jEGWxhKN7OXHZp10gTIlue.RZ.p4yXIJ/ztsCK4.z8OWUCv7qaikm',
+    'Lucas Ferreira',
+    'ACTIVE',
+    'STUDENT',
+    '11954321098',
+    'https://example.com/images/lucas_ferreira.gif',
+    NOW(),
+    NOW()
+),
+-- 17
+(
+    'f8528bf4-4c39-40b6-8195-3964830ad336',
+    'julia.costa',
+    'julia.costa@yahoo.com',
+    '{bcrypt}$2a$10$vnQ7tVP3XHcs0PCadlvdZOz7CufbsVKE9ecQgUqiYb2ohAItjfXre',
+    'Julia Costa',
+    'ACTIVE',
+    'STUDENT',
+    '11943210987',
+    'https://example.com/images/julia_costa.png',
+    NOW(),
+    NOW()
+),
+-- 18
+(
+    'db384f7c-94a8-4a93-8659-fcbf0354c042',
+    'rafael.almeida',
+    'rafael.almeida@hotmail.com',
+    '{bcrypt}$2a$10$Lzk9Jtque/j2b6T10BluO.JmR1UnWsaOaS62RWVmPbklnWwkrOE.K',
+    'Rafael Almeida',
+    'ACTIVE',
+    'STUDENT',
+    '11932109876',
+    'https://example.com/images/rafael_almeida.jpg',
+    NOW(),
+    NOW()
+),
+-- 19
+(
+    '1b0610f6-d820-4b7d-964f-77d60ad36221',
+    'beatriz.santos',
+    'beatriz.santos@outlook.com',
+    '{bcrypt}$2a$10$QFz0QaxqnSovHIvhKPmFZuz8RvXrQTwRIv4TfsWcqXpvtR1BsQtqq',
+    'Beatriz Santos',
+    'ACTIVE',
+    'STUDENT',
+    '11921098765',
+    'https://example.com/images/beatriz_santos.gif',
+    NOW(),
+    NOW()
+),
+--20
+(
+    'de292c74-e047-4a1f-849b-a6a7e709e7d2',
+    'carlos.lima',
+    'carlos.lima@gmail.com',
+    '{bcrypt}$2a$10$60zYwFJRI5qQMCKhseVk2uCsmOBXqLHTi.YLN0uFP1Kw.ayQfNZFu',
+    'Carlos Lima',
+    'ACTIVE',
+    'STUDENT',
+    '11910987654',
+    'https://example.com/images/carlos_lima.png',
+    NOW(),
+    NOW()
+),
 
--- Insert 11
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           '2291fdc7-3c3f-47a7-8fa1-eae75045e2a2',
-           'maria.eduarda',
-           'maria.eduarda@yahoo.com',
-           'M@ria_3duard@',
-           'Maria Eduarda',
-           'ACTIVE',
-           'STUDENT',
-           '11998765432',
-           'https://example.com/images/maria_eduarda.gif',
-           NOW(),
-           NOW()
-       );
-
--- Insert 12
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           'b595f4cf-164d-4f7e-ba3b-470e830f3594',
-           'maria.silva',
-           'maria.silva@gmail.com',
-           'M@r1a_S1lv@',
-           'Maria Silva',
-           'ACTIVE',
-           'STUDENT',
-           '11987654321',
-           'https://example.com/images/maria_silva.jpg',
-           NOW(),
-           NOW()
-       );
-
--- Insert 13
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           '9bc86cdb-4dec-4ee2-96ba-2abda5e7bc58',
-           'joao.santos',
-           'joao.santos@hotmail.com',
-           'J0@0_S@nt0s',
-           'João Santos',
-           'ACTIVE',
-           'STUDENT',
-           '11976543210',
-           'https://example.com/images/joao_santos.png',
-           NOW(),
-           NOW()
-       );
-
--- Insert 14
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           '0c82de28-d528-4043-a955-f0a1a03ef2a8',
-           'ana.oliveira',
-           'ana.oliveira@outlook.com',
-           '@n@_0l1v31r@',
-           'Ana Oliveira',
-           'ACTIVE',
-           'STUDENT',
-           '11965432109',
-           'https://example.com/images/ana_oliveira.jpg',
-           NOW(),
-           NOW()
-       );
-
--- Insert 15
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           'c06071ee-c2f4-4ed6-a77b-0e9337ae6651',
-           'lucas.ferreira',
-           'lucas.ferreira@gmail.com',
-           'Luc@s_F3rr31r@',
-           'Lucas Ferreira',
-           'ACTIVE',
-           'STUDENT',
-           '11954321098',
-           'https://example.com/images/lucas_ferreira.gif',
-           NOW(),
-           NOW()
-       );
-
--- Insert 16
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           'f8528bf4-4c39-40b6-8195-3964830ad336',
-           'julia.costa',
-           'julia.costa@yahoo.com',
-           'Jul1@_C0st@',
-           'Julia Costa',
-           'ACTIVE',
-           'STUDENT',
-           '11943210987',
-           'https://example.com/images/julia_costa.png',
-           NOW(),
-           NOW()
-       );
-
--- Insert 17
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           'db384f7c-94a8-4a93-8659-fcbf0354c042',
-           'rafael.almeida',
-           'rafael.almeida@hotmail.com',
-           'R@f@3l_@lm31d@',
-           'Rafael Almeida',
-           'ACTIVE',
-           'STUDENT',
-           '11932109876',
-           'https://example.com/images/rafael_almeida.jpg',
-           NOW(),
-           NOW()
-       );
-
--- Insert 18
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           '1b0610f6-d820-4b7d-964f-77d60ad36221',
-           'beatriz.santos',
-           'beatriz.santos@outlook.com',
-           'B3@tr1z_S@nt0s',
-           'Beatriz Santos',
-           'ACTIVE',
-           'STUDENT',
-           '11921098765',
-           'https://example.com/images/beatriz_santos.gif',
-           NOW(),
-           NOW()
-       );
-
--- Insert 19
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           'de292c74-e047-4a1f-849b-a6a7e709e7d2',
-           'carlos.lima',
-           'carlos.lima@gmail.com',
-           'C@rl0s_L1m@',
-           'Carlos Lima',
-           'ACTIVE',
-           'STUDENT',
-           '11910987654',
-           'https://example.com/images/carlos_lima.png',
-           NOW(),
-           NOW()
-       );
-
--- Insert 20
-INSERT INTO tb_users (user_id, user_name, email, password, full_name, user_status, user_type, phone_number, image_url, creation_date, last_update_date)
-VALUES (
-           'ebfcacee-e01a-4971-bea4-994b1d45136c',
-           'amanda.rodrigues',
-           'amanda.rodrigues@yahoo.com',
-           '@m@nd@_R0dr1gu3s',
-           'Amanda Rodrigues',
-           'ACTIVE',
-           'STUDENT',
-           '11900987654',
-           'https://example.com/images/amanda_rodrigues.jpg',
-           NOW(),
-           NOW()
-       );
+-- 21
+(
+    'ebfcacee-e01a-4971-bea4-994b1d45136c',
+    'amanda.rodrigues',
+    'amanda.rodrigues@yahoo.com',
+    '{bcrypt}$2a$10$YOlAl4z8eqY8igv8HkXBiesFnEpG9gWvP2.qp8zB83ztCgC.X8lAS',
+    'Amanda Rodrigues',
+    'ACTIVE',
+    'STUDENT',
+    '11900987654',
+    'https://example.com/images/amanda_rodrigues.jpg',
+    NOW(),
+    NOW()
+),
+-- 20
+(
+    '546f8857-1938-4c6c-934c-da689c522680',
+    'vladimir.putin',
+    'vladimir.putin@gmail.com',
+    '{bcrypt}$2a$10$aT.n.gD/aUzu/ZJbZyKGK.tkNZt1OwxpKi45OdRGZRfeV0ebyMb6S',
+    'Vladimir Putin',
+    'ACTIVE',
+    'USER',
+    '11987654321',
+    'https://example.com/images/joao_silva.jpg',
+    NOW(),
+    NOW()
+),
+-- 22  usuário para subscrever em um curso como instrutor
+(
+    'a2d893b2-6662-4e10-b22c-6b6b823c68fb',
+    'volodymyr.zelenskyy',
+    'volodymyr.zelenskyy@gmail.com',
+    '{bcrypt}$2a$10$DJBoq/rD4BimbwaZilelFu.QLJiy1VBkoa29vZClyPLVRxyVQLxXK',
+    'Volodymyr Zelenskyy',
+    'ACTIVE',
+    'USER',
+    '11987654321',
+    'https://example.com/images/joao_silva.jpg',
+    NOW(),
+    NOW()
+);
 
 ------------------------------------------------------------------------------------------------------------------------------
 --------------------------------   Cadastrar cinco alunos no curso 'Full Stack Development'   --------------------------------
@@ -468,6 +436,9 @@ VALUES (
 -- INSERT INTO tb_users_courses (id, user_user_id, course_id)
 -- values (gen_random_uuid(), '8ba18953-9093-45b0-9509-d4cbe5806409', 'd021eb9a-5354-4dbd-ac92-983b5ae85ec6');
 
-INSERT INTO tb_roles (role_name)
-INSERT INTO tb_roles (role_name)
-VALUES ('ROLE_USER'), ('ROLE_STUDENT'), ('ROLE_ADMIN'), ('ROLE_INSTRUCTOR');
+DELETE FROM tb_roles;
+INSERT INTO tb_roles (role_id, role_name)
+VALUES ('f54cc432-b9c9-4775-adbd-2982240dcadf' ,'ROLE_USER'),
+       ('8de5a6f7-3321-44ad-9212-125069e02e2c' ,'ROLE_STUDENT'),
+       ('6ec483c9-47c5-4a83-9a9c-f8052fb94aa4' ,'ROLE_ADMIN'),
+       ('69566e2d-9e0e-46d2-865f-2e3f3135ebbc' ,'ROLE_INSTRUCTOR');

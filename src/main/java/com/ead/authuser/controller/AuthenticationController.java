@@ -18,7 +18,8 @@ import org.springframework.validation.Errors;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import static org.springframework.http.HttpStatus.*;
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.ResponseEntity.status;
 
 @RestController
@@ -63,7 +64,7 @@ public class AuthenticationController {
     ) {
         userValidator.validate(userRecordDto, errors);
         logger.debug("POST registerUser userRecordDto received {} ", userRecordDto);
-        if(errors.hasErrors()) {
+        if (errors.hasErrors()) {
             return status(BAD_REQUEST).body(errors.getAllErrors());
         }
 
@@ -71,7 +72,7 @@ public class AuthenticationController {
     }
 
     @GetMapping("/logs")
-    public String index(){
+    public String index() {
         logger.trace("TRACE");
         logger.debug("DEBUG");
         logger.info("INFO");
