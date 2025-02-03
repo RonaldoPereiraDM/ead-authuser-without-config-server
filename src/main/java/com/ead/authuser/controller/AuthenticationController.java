@@ -1,6 +1,9 @@
 package com.ead.authuser.controller;
 
 import com.ead.authuser.configs.annotations.Monitored;
+import com.ead.authuser.configs.security.JwtProvider;
+import com.ead.authuser.dto.JwtRecordDto;
+import com.ead.authuser.dto.LoginRecordDto;
 import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.service.UserService;
 import com.ead.authuser.validations.UserValidator;
@@ -11,15 +14,19 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.Errors;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import static org.springframework.http.HttpStatus.BAD_REQUEST;
-import static org.springframework.http.HttpStatus.OK;
+import static org.springframework.http.HttpStatus.*;
 import static org.springframework.http.ResponseEntity.status;
 
 @RestController
@@ -31,13 +38,19 @@ public class AuthenticationController {
 
     private final UserService userService;
     private final UserValidator userValidator;
+    private final JwtProvider jwtProvider;
+    private final AuthenticationManager authenticationManager;
 
     public AuthenticationController(
             UserService userService,
-            UserValidator userValidator
+            UserValidator userValidator,
+            JwtProvider jwtProvider,
+            AuthenticationManager authenticationManager
     ) {
         this.userService = userService;
         this.userValidator = userValidator;
+        this.jwtProvider = jwtProvider;
+        this.authenticationManager = authenticationManager;
     }
 
     @Operation(
@@ -69,6 +82,20 @@ public class AuthenticationController {
         }
 
         return status(OK).body(userService.registerUser(userRecordDto));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<JwtRecordDto> authenticateUser(@RequestBody @Valid LoginRecordDto loginRecordDto) {
+        UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(
+                loginRecordDto.username(),
+                loginRecordDto.password()
+        );
+        Authentication authentication = authenticationManager.authenticate(usernamePasswordAuthenticationToken);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        String jwt = jwtProvider.generateJwt(authentication);
+        JwtRecordDto jsonWebToken = new JwtRecordDto(jwt);
+
+        return status(CREATED).body(jsonWebToken);
     }
 
     @GetMapping("/logs")
