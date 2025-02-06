@@ -14,8 +14,11 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import static org.springframework.http.HttpMethod.GET;
+import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
 @Configuration
 @EnableMethodSecurity(prePostEnabled = true)
@@ -28,34 +31,44 @@ public class WebSecurityConfig {
 
     private final UserDetailsService userDetailsService;
     private final AuthenticationEntryPointImpl authenticationEntryPoint;
+    private final JwtProvider jwtProvider;
+    private final AccessDeniedHandler accessDeniedHandler;
 
     public WebSecurityConfig(
             UserDetailsService userDetailsService,
-            AuthenticationEntryPointImpl authenticationEntryPoint
+            AuthenticationEntryPointImpl authenticationEntryPoint,
+            JwtProvider jwtProvider,
+            AccessDeniedHandler accessDeniedHandler
     ) {
         this.userDetailsService = userDetailsService;
         this.authenticationEntryPoint = authenticationEntryPoint;
+        this.jwtProvider = jwtProvider;
+        this.accessDeniedHandler = accessDeniedHandler;
+    }
+
+    @Bean
+    public AuthenticationJwtFilter authenticationJwtFilter() {
+        return new AuthenticationJwtFilter(jwtProvider, userDetailsService);
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // Configura regras de autorização para requisições HTTP
+                .exceptionHandling((exception) -> exception
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests((authorize) -> authorize
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        // sem necessidade de autenticar nos endpoints presentes em AUTH_WHITELIST
                         .requestMatchers(AUTH_WHITELIST).permitAll()
-                        .requestMatchers(GET, "/users/**").hasRole("ADMIN")
-                        // Requer autenticação para qualquer requisição
+                        .requestMatchers(GET, "/users/**").hasRole("USER")
                         .anyRequest().authenticated()
                 )
-                // Habilita autenticação HTTP Basic com configuração costumizada
-                .httpBasic(basic -> basic.authenticationEntryPoint(authenticationEntryPoint))
-                // Habilita login por formulário com configuração padrão
                 .formLogin(Customizer.withDefaults())
-                // Desabilita proteção CSRF (Cross-Site Request Forgery)
-                .csrf(AbstractHttpConfigurer::disable);
-        // Constrói e retorna a cadeia de filtros configurada
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement((session) ->
+                        session.sessionCreationPolicy(STATELESS)
+                );
+        http.addFilterBefore(authenticationJwtFilter(), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 
