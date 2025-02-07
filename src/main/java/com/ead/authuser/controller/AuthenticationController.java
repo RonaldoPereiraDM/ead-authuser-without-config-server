@@ -1,6 +1,5 @@
 package com.ead.authuser.controller;
 
-import com.ead.authuser.configs.annotations.Monitored;
 import com.ead.authuser.configs.security.JwtProvider;
 import com.ead.authuser.dto.JwtRecordDto;
 import com.ead.authuser.dto.LoginRecordDto;
@@ -66,7 +65,6 @@ public class AuthenticationController {
                     )
             )
     })
-    @Monitored
     @PostMapping("/signup")
     public ResponseEntity<Object> registerUser(
             @RequestBody

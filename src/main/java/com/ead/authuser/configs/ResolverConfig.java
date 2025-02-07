@@ -1,6 +1,5 @@
 package com.ead.authuser.configs;
 
-import com.ead.authuser.configs.logs.LoggingInterceptor;
 import net.kaczmarzyk.spring.data.jpa.web.SpecificationArgumentResolver;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.PageRequest;
@@ -28,11 +27,6 @@ public class ResolverConfig implements WebMvcConfigurer {
 //        registry.addMapping(("/users/**")).allowedOrigins("http://example.com");
 //        registry.addMapping(("/auth/**")).allowedOrigins("http://abc.com");
         registry.addMapping(("/**")).maxAge(3600);
-    }
-
-    @Override
-    public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new LoggingInterceptor());
     }
 
 }

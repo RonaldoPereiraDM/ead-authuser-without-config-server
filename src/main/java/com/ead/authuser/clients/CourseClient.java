@@ -1,7 +1,6 @@
 package com.ead.authuser.clients;
 
 
-import com.ead.authuser.configs.annotations.Monitored;
 import com.ead.authuser.dto.CourseRecordDto;
 import com.ead.authuser.dto.ResponsePageDto;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
@@ -37,7 +36,6 @@ public class CourseClient {
 
     @Retry(name = "retryInstance", fallbackMethod = "retryFallback")
     @CircuitBreaker(name = "circuitbreakerInstance", fallbackMethod = "circuitBreakerFallback")
-    @Monitored
     public Page<CourseRecordDto> getAllCoursesByUser(UUID userId, Pageable pageable) {
 
         String pathParamUserId = "/courses?userId=" + userId.toString();

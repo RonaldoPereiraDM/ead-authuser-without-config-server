@@ -1,6 +1,5 @@
 package com.ead.authuser.service.impl;
 
-import com.ead.authuser.configs.annotations.Monitored;
 import com.ead.authuser.dto.UserEventDto;
 import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.enums.UserType;
@@ -54,13 +53,11 @@ public class UserServiceImpl implements UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @Monitored
     @Override
     public List<UserModel> findAll() {
         return userRepository.findAll();
     }
 
-    @Monitored
     @Override
     public Optional<UserModel> findbyId(UUID userId) {
         Optional<UserModel> byId = userRepository.findById(userId);
@@ -74,7 +71,6 @@ public class UserServiceImpl implements UserService {
         return userRepository.findById(userId);
     }
 
-    @Monitored
     @Override
     public void delete(UserModel userModel) {
         userRepository.delete(userModel);
@@ -84,7 +80,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Transactional
-    @Monitored
     @Override
     public UserModel registerUser(UserRecordDto userRecordDto) {
         var userModel = new UserModel();
@@ -104,20 +99,17 @@ public class UserServiceImpl implements UserService {
         return userModel;
     }
 
-    @Monitored
     @Override
     public boolean existsByUserName(String username) {
         return userRepository.existsByUserName(username);
     }
 
-    @Monitored
     @Override
     public boolean existsByEmail(String email) {
         return userRepository.existsByEmail(email);
     }
 
     @Transactional
-    @Monitored
     @Override
     public UserModel updateUser(UserRecordDto userRecordDto, UserModel userModel) {
         userModel.setFullName(userRecordDto.fullName());
@@ -130,7 +122,6 @@ public class UserServiceImpl implements UserService {
         return userModelSaved;
     }
 
-    @Monitored
     @Override
     public UserModel updatePassword(UserRecordDto userRecordDto, UserModel userModel) {
         userModel.setPassword(userRecordDto.password());
@@ -141,7 +132,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Transactional
-    @Monitored
     @Override
     public UserModel updateImage(UserRecordDto userRecordDto, UserModel userModel) {
         userModel.setImageUrl(userRecordDto.imageUrl());
@@ -153,7 +143,6 @@ public class UserServiceImpl implements UserService {
         return userModelSaved;
     }
 
-    @Monitored
     @Override
     public Page<UserModel> findAll(Specification<UserModel> spec, Pageable pageable) {
         Page<UserModel> all = userRepository.findAll(spec, pageable);
@@ -162,7 +151,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Transactional
-    @Monitored
     @Override
     public UserModel registerInstructor(UserModel userModel) {
         userModel.setUserType(UserType.INSTRUCTOR);

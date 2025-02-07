@@ -1,7 +1,6 @@
 package com.ead.authuser.controller;
 
 import com.ead.authuser.clients.CourseClient;
-import com.ead.authuser.configs.annotations.Monitored;
 import com.ead.authuser.dto.CourseRecordDto;
 import com.ead.authuser.service.UserService;
 import org.springframework.data.domain.Page;
@@ -32,7 +31,6 @@ public class UserCourseController {
         this.courseClient = courseClient;
     }
 
-    @Monitored
     @GetMapping("users/{userId}/courses")
     public ResponseEntity<Page<CourseRecordDto>> getAllCoursesByUser(
             @PageableDefault(sort = "courseId", direction = Sort.Direction.ASC) Pageable peageble,

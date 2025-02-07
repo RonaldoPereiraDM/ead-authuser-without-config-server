@@ -1,9 +1,8 @@
 package com.ead.authuser.controller;
 
-import com.ead.authuser.configs.annotations.Monitored;
+import com.ead.authuser.configs.security.AuthenticationCurrentUserService;
 import com.ead.authuser.dto.ResponsePageUserDto;
 import com.ead.authuser.dto.UserRecordDto;
-import com.ead.authuser.enums.UserStatus;
 import com.ead.authuser.exception.ErrorRecordResponse;
 import com.ead.authuser.models.UserModel;
 import com.ead.authuser.service.UserService;
@@ -12,7 +11,6 @@ import com.fasterxml.jackson.annotation.JsonView;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
-import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -22,9 +20,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,7 +33,6 @@ import java.util.*;
 
 import static io.swagger.v3.oas.annotations.enums.ParameterIn.QUERY;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.ResponseEntity.status;
@@ -45,13 +45,16 @@ public class UserController {
     private final Logger logger = LoggerFactory.getLogger(UserController.class);
 
     private final UserService userService;
+    private final AuthenticationCurrentUserService authenticationCurrentUserService;
 
-    public UserController(UserService userService) {
+    public UserController(
+            UserService userService,
+            AuthenticationCurrentUserService authenticationCurrentUserService
+    ) {
         this.userService = userService;
+        this.authenticationCurrentUserService = authenticationCurrentUserService;
     }
 
-    @Monitored
-    @GetMapping
     @Operation(
             summary = "Buscar todos os usuários.",
             description = """
@@ -139,10 +142,17 @@ public class UserController {
                     example = "abcdef12-3456-7890-abcd-ef1234567890"
             )
     })
+    @PreAuthorize("hasAnyRole('USER')")
+    @GetMapping
     public ResponseEntity<ResponsePageUserDto> getAllUsers(
             @Parameter(hidden = true) SpecificationTemplate.UserSpec spec,
-            @Parameter(hidden = true) Pageable pageable
+            @Parameter(hidden = true) Pageable pageable,
+            Authentication authentication
     ) {
+
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        logger.info("Authentication {}", userDetails.getUsername());
+
         Page<UserModel> userModelPage = userService.findAll(spec, pageable);
         ResponsePageUserDto responsePageUserDto = null;
 
@@ -153,14 +163,19 @@ public class UserController {
         return status(OK).body(responsePageUserDto);
     }
 
-    @Monitored
+    @PreAuthorize("hasAnyRole('USER')")
     @GetMapping("/{userId}")
     public ResponseEntity<UserModel> getOneUser(@PathVariable("userId") UUID userId) {
-        Optional<UserModel> userModel = userService.findbyId(userId);
-        return status(OK).body(userModel.get());
+        UUID userId1 = authenticationCurrentUserService.getCurrentUser().getUserId();
+        if(userId.equals(userId1)) {
+            Optional<UserModel> userModel = userService.findbyId(userId);
+            return status(OK).body(userModel.get());
+        } else {
+            throw new AccessDeniedException("Forbidden");
+        }
+
     }
 
-    @Monitored
     @DeleteMapping("/{userId}")
     public ResponseEntity<Object> deleteUser(@PathVariable("userId") UUID userId) {
         logger.debug("DELETE deleteUser userId received {} ", userId);
@@ -182,7 +197,6 @@ public class UserController {
         return status(OK).body(userModel);
     }
 
-    @Monitored
     @PutMapping("/{userId}/password")
     public ResponseEntity<Object> updatePassword(
             @PathVariable("userId") UUID userId,
@@ -203,7 +217,6 @@ public class UserController {
         return ResponseEntity.status(OK).body("Password updated sucessfully.");
     }
 
-    @Monitored
     @PutMapping("/{userId}/image")
     public ResponseEntity<Object> updateImage(
             @PathVariable("userId") UUID userId,
