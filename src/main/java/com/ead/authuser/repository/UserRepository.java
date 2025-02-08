@@ -20,4 +20,7 @@ public interface UserRepository extends JpaRepository<UserModel, UUID>, JpaSpeci
     //e seus roles em uma única query.
     @EntityGraph(attributePaths = "roles", type = EntityGraph.EntityGraphType.FETCH)
                 Optional<UserModel> findByUserName(String userName);
+
+    @EntityGraph(attributePaths = "roles", type = EntityGraph.EntityGraphType.FETCH)
+    Optional<UserModel> findById(UUID userId);
 }

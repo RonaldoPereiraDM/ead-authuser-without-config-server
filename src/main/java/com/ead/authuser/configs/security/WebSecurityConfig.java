@@ -32,13 +32,13 @@ public class WebSecurityConfig {
             "/auth/**"
     };
 
-    private final UserDetailsService userDetailsService;
+    private final UserDetailsServiceImpl userDetailsService;
     private final AuthenticationEntryPointImpl authenticationEntryPoint;
     private final JwtProvider jwtProvider;
     private final AccessDeniedHandler accessDeniedHandler;
 
     public WebSecurityConfig(
-            UserDetailsService userDetailsService,
+            UserDetailsServiceImpl userDetailsService,
             AuthenticationEntryPointImpl authenticationEntryPoint,
             JwtProvider jwtProvider,
             AccessDeniedHandler accessDeniedHandler

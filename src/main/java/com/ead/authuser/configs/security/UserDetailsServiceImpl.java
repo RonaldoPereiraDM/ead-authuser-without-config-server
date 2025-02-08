@@ -2,10 +2,13 @@ package com.ead.authuser.configs.security;
 
 import com.ead.authuser.models.UserModel;
 import com.ead.authuser.repository.UserRepository;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+
+import java.util.UUID;
 
 import static com.ead.authuser.configs.security.UserDetailsImpl.build;
 
@@ -24,4 +27,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("User Not Found with username: " + username));
         return build(userModel);
     }
+
+    public UserDetails loadUserById(UUID userId) throws AuthenticationCredentialsNotFoundException {
+        UserModel userModel = userRepository.findById(userId)
+                .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("User Not Found with userId: " + userId));
+        return build(userModel);
+    }
+
 }
