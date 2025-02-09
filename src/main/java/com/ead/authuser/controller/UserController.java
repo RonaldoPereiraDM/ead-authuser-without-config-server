@@ -26,6 +26,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -46,13 +47,16 @@ public class UserController {
 
     private final UserService userService;
     private final AuthenticationCurrentUserService authenticationCurrentUserService;
+    private final PasswordEncoder passwordEncoder;
 
     public UserController(
             UserService userService,
-            AuthenticationCurrentUserService authenticationCurrentUserService
+            AuthenticationCurrentUserService authenticationCurrentUserService,
+            PasswordEncoder passwordEncoder
     ) {
         this.userService = userService;
         this.authenticationCurrentUserService = authenticationCurrentUserService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Operation(
@@ -208,7 +212,7 @@ public class UserController {
         logger.debug("UPDATE passwordUser userId received {} ", userId);
         Optional<UserModel> userModelOp = userService.findbyId(userId);
 
-        if (!userModelOp.get().getPassword().equals(userRecordDto.oldPassword())) {
+        if (!passwordEncoder.matches(userRecordDto.oldPassword(), userModelOp.get().getPassword())) {
             logger.warn("Mismatched old password! userdId {}", userId);
             return status(CONFLICT).body("Error: Mismatched old password!");
         }

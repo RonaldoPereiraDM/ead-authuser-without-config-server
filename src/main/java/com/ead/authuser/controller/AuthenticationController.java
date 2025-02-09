@@ -96,6 +96,21 @@ public class AuthenticationController {
         return status(CREATED).body(jsonWebToken);
     }
 
+    @PostMapping("/signup/admin/user")
+    public ResponseEntity<Object> registerAdminUser(
+            @RequestBody
+            @Validated(UserRecordDto.UserView.RegistrationPost.class)
+            @JsonView(UserRecordDto.UserView.RegistrationPost.class)
+            UserRecordDto userRecordDto,
+            Errors errors
+    ) {
+        userValidator.validate(userRecordDto, errors);
+        if (errors.hasErrors()) {
+            return status(BAD_REQUEST).body(errors.getAllErrors());
+        }
+        return status(CREATED).body(userService.registerUserAdmin(userRecordDto));
+    }
+
     @GetMapping("/logs")
     public String index() {
         logger.trace("TRACE");

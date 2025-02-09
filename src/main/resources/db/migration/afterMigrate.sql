@@ -107,7 +107,7 @@ VALUES
     'fernanda.santos@outlook.com',
     '{bcrypt}$2a$10$LvZZte1QonVJKT.ynwVik.1cSKHZeMmcDEso7f2O2g58CC00pgawC',
     'Fernanda Santos',
-    'BLOCKED',
+    'ACTIVE',
     'INSTRUCTOR',
     '11998765432',
     'https://example.com/images/fernanda_santos.gif',
@@ -451,4 +451,7 @@ VALUES ('e1b6f1b8-c25d-40a1-9460-8c510cc478fa', '8de5a6f7-3321-44ad-9212-125069e
        --user vladimir.putin é user, instrutor e admin
        ('546f8857-1938-4c6c-934c-da689c522680', 'f54cc432-b9c9-4775-adbd-2982240dcadf'),
        ('546f8857-1938-4c6c-934c-da689c522680', '6ec483c9-47c5-4a83-9a9c-f8052fb94aa4'),
-       ('546f8857-1938-4c6c-934c-da689c522680', '69566e2d-9e0e-46d2-865f-2e3f3135ebbc');
+       ('546f8857-1938-4c6c-934c-da689c522680', '69566e2d-9e0e-46d2-865f-2e3f3135ebbc'),
+        --user ana.julia as user and instructor
+       ('e4258f17-4259-4df6-810a-967025175fd8', 'f54cc432-b9c9-4775-adbd-2982240dcadf'),
+       ('e4258f17-4259-4df6-810a-967025175fd8', '69566e2d-9e0e-46d2-865f-2e3f3135ebbc');

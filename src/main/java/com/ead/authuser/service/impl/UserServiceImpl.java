@@ -27,8 +27,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static com.ead.authuser.enums.ActionType.*;
+import static com.ead.authuser.enums.RoleType.ROLE_ADMIN;
 import static com.ead.authuser.enums.RoleType.ROLE_USER;
 import static com.ead.authuser.enums.UserStatus.ACTIVE;
+import static com.ead.authuser.enums.UserType.ADMIN;
 import static com.ead.authuser.enums.UserType.USER;
 
 @Service
@@ -124,7 +126,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserModel updatePassword(UserRecordDto userRecordDto, UserModel userModel) {
-        userModel.setPassword(userRecordDto.password());
+        String passwordEncoded = passwordEncoder.encode(userRecordDto.password());
+        userModel.setPassword(passwordEncoded);
         userModel.setLastUpdateDate(LocalDateTime.now(ZoneId.of("UTC")));
         userModel = userRepository.save(userModel);
         logger.info("[SERVICE] User password updated with id {}", userModel.getUserId());
@@ -155,11 +158,29 @@ public class UserServiceImpl implements UserService {
     public UserModel registerInstructor(UserModel userModel) {
         userModel.setUserType(UserType.INSTRUCTOR);
         userModel.setLastUpdateDate(LocalDateTime.now(ZoneId.of("UTC")));
+        RoleModel roleUser = roleService.findByRoleName(ROLE_USER);
+        userModel.getRoles().add(roleUser);
         UserModel userModelSaved = userRepository.save(userModel);
         UserEventDto userEventDto = userModel.convertToUserEventDto(UPDATE);
         userEventPublisher.publishUserEvent(userEventDto);
         logger.info("[SERVICE] Instructor user saved with id {}", userModelSaved.getUserId());
         return userModelSaved;
+    }
+
+    @Transactional
+    @Override
+    public UserModel registerUserAdmin(UserRecordDto userRecordDto) {
+        UserModel userModel = new UserModel();
+        BeanUtils.copyProperties(userRecordDto, userModel);
+        userModel.setUserStatus(ACTIVE);
+        userModel.setUserType(ADMIN);
+        userModel.setCreationDate(LocalDateTime.now(ZoneId.of("UTC")));
+        userModel.setLastUpdateDate(LocalDateTime.now(ZoneId.of("UTC")));
+        userModel.setPassword(passwordEncoder.encode(userModel.getPassword()));
+        userModel.getRoles().add(roleService.findByRoleName(ROLE_ADMIN));
+        userRepository.save(userModel);
+        userEventPublisher.publishUserEvent(userModel.convertToUserEventDto(CREATE));
+        return userModel;
     }
 
 }
