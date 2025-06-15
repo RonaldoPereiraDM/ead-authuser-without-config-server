@@ -36,8 +36,8 @@ services:
       start_period: 10s
     #esta configuração foi necessária pq o flyway tentar acessar um sql que não existe
     #usando a config abaixo eu garanto que o flyway use o squema correto
-    volumes:
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+#    volumes:
+#      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
       - authuser-network
 

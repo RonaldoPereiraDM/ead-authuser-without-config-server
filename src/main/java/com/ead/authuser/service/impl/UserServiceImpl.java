@@ -36,7 +36,7 @@ import static com.ead.authuser.enums.UserType.USER;
 @Service
 public class UserServiceImpl implements UserService {
 
-    private Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
+    private final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
 
     private final UserEventPublisher userEventPublisher;
     private final UserRepository userRepository;
@@ -180,7 +180,19 @@ public class UserServiceImpl implements UserService {
         userModel.getRoles().add(roleService.findByRoleName(ROLE_ADMIN));
         userRepository.save(userModel);
         userEventPublisher.publishUserEvent(userModel.convertToUserEventDto(CREATE));
+        logger.info("[SERVICE] Registed Admin User");
         return userModel;
+    }
+
+    @Transactional
+    @Override
+    public UserModel updateUserByPaymentEvents(UserModel userModel) {
+        UserModel saved = userRepository.save(userModel);
+        UserType userType = saved.getUserType();
+        UserEventDto updateUserEventDto = userModel.convertToUserEventDto(UPDATE);
+        userEventPublisher.publishUserEvent(updateUserEventDto);
+        logger.info("[SERVICE] User type updated to {}", userType);
+        return saved;
     }
 
 }
