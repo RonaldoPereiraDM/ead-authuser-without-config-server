@@ -51,7 +51,6 @@ public class OpenApiConfig {
         return new OpenAPI().servers(servers).info(apiData());
     }
 
-
     private Info apiData() {
 
         License mitLicense = new License().name("MIT License").url("https://choosealicense.com/licenses/mit/");

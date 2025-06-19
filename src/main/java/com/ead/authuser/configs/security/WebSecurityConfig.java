@@ -29,7 +29,13 @@ import static org.springframework.security.config.http.SessionCreationPolicy.STA
 public class WebSecurityConfig {
 
     private static final String[] AUTH_WHITELIST = {
-            "/auth/**"
+            "/auth/**",
+            "/swagger-ui/**",
+            "/swagger-ui.html",
+            "/api-docs",
+            "/api-docs/swagger-config",
+            "/swagger-resources/**",
+            "/webjars/**"
     };
 
     private final UserDetailsServiceImpl userDetailsService;
@@ -78,7 +84,6 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests((authorize) -> authorize
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(AUTH_WHITELIST).permitAll()
-                        //.requestMatchers(GET, "/users/**").hasRole("USER")
                         .anyRequest().authenticated()
                 )
                 .formLogin(Customizer.withDefaults())

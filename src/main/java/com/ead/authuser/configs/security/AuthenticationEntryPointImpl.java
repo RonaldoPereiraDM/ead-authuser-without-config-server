@@ -23,6 +23,9 @@ public class AuthenticationEntryPointImpl implements AuthenticationEntryPoint {
             HttpServletResponse response,
             AuthenticationException authException
     ) throws IOException, ServletException {
+
+        logger.error("\uD83D\uDD12 Blocked url: {}", request.getRequestURI());
+
         logger.error("Unauthorized error: {}", authException.getMessage());
         response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
     }

@@ -41,16 +41,67 @@ services:
     networks:
       - authuser-network
 
-      # Faz o contêiner que tem o PostgreSQL ser visto em outra rede, o que o torna acessível para receber conexões
-      # Neste caso o PGAdmin poderá se conectar ao banco para visualizar suas informações.
-      - ead-network
+  ## PgAdmin
+  pgadmin:
+    image: dpage/pgadmin4:8.14.0
+    container_name: ead-pgadmin4
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ronaldo.melo@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: ronaldo
+    ports:
+      - "5050:80"
+    networks:
+      - authuser-network
+    volumes:
+      - postgresql:/var/lib/postgresql
+      - postgresql_data:/var/lib/postgresql/data
+
+  ## Rabbit MQ
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: ead-rabbitmq
+    ports:
+      - "5672:5672"  # Porta AMQP
+      - "15672:15672"  # Porta da interface de gerenciamento
+    networks:
+      - authuser-network
+
+  ## Sonarqube
+  sonarqube:
+    image: sonarqube:lts-community
+    #image: sonarqube:9.9.0-community
+    hostname: sonarqube
+    container_name: sonarqube
+    depends_on:
+      - database
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://database:5432/ead-authuser-v2
+      SONAR_JDBC_USERNAME: ronaldo
+      SONAR_JDBC_PASSWORD: ronaldo
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+    ports:
+      - "9000:9000"
+    networks:
+      - authuser-network
 
 networks:
   authuser-network:
     name: authuser-network
     driver: bridge
   # Define uma rede chamada rabbitmq-network
-  ead-network:
-    # Indica que esta rede já existe e foi criada externamente
-    # Geralmente usada para comunicação com outros serviços como RabbitMQ
-    external: true
+  # deixar isso para o ambiente DEV
+#  ead-network:
+#    # Indica que esta rede já existe e foi criada externamente
+#    # Geralmente usada para comunicação com outros serviços como RabbitMQ
+#    external: true
+
+volumes:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:
+  postgresql:
+  postgresql_data:
