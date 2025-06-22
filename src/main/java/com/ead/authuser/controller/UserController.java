@@ -110,7 +110,7 @@ public class UserController {
     @Parameters({
             @Parameter(
                     in = HEADER,
-                    name = "token",
+                    name = "Authorization",
                     description =
                         """
                         Token de autenticação Bearer JWT para autorizar o acesso ao endpoint.
@@ -181,13 +181,6 @@ public class UserController {
                             @ExampleObject(name = "Email cadastrado", value = "ronaldo.melo@gmail.com"),
                             @ExampleObject(name = "Domínio de email usado", value = "@gmail"),
                     }
-            ),
-            @Parameter(
-                    in = QUERY,
-                    name = "courseId",
-                    description = "Retorna todos os usuários de um curso",
-                    required = false,
-                    example = "abcdef12-3456-7890-abcd-ef1234567890"
             )
     })
     @PreAuthorize("hasAnyRole('USER')")
@@ -251,17 +244,16 @@ public class UserController {
                     )
             )
     })
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
-    @GetMapping("/{userId}")
+
     @Parameters({
             @Parameter(
                     in = HEADER,
-                    name = "token",
+                    name = "Authorization",
                     description =
                             """
                             Token de autenticação Bearer JWT para autorizar o acesso ao endpoint.
                             
-                            Formato: 'Bearer {token}'
+                            Formato: 'Bearer token {token}'
                             
                             O token deve ser válido e não expirado. Contém as informações de 
                             autenticação e autorização do usuário, incluindo roles e permissões.
@@ -284,6 +276,8 @@ public class UserController {
                     }
             )
     })
+    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    @GetMapping("/{userId}")
     public ResponseEntity<UserModel> getOneUser(@PathVariable("userId") UUID userId) {
         UUID userId1 = authenticationCurrentUserService.getCurrentUser().getUserId();
         if(userId.equals(userId1)) {

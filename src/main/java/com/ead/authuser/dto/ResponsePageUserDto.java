@@ -4,6 +4,7 @@ import com.ead.authuser.models.UserModel;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.data.domain.Page;
 
@@ -12,11 +13,12 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ResponsePageUserDto {
 
-    @Schema(
-            description = "Lista de usuários",
-            type = "array",
-            implementation = UserResponseDto.class
+    @ArraySchema(
+            schema = @Schema(implementation = UserResponseDto.class),
+            minItems = 0,
+            maxItems = 10
     )
+    @Schema(description = "Lista de usuários")
     @JsonProperty("content")
     private final List<UserResponseDto> content;
     @Schema(
