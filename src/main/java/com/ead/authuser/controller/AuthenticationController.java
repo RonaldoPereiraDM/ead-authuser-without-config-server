@@ -1,14 +1,18 @@
 package com.ead.authuser.controller;
 
 import com.ead.authuser.configs.security.JwtProvider;
+import com.ead.authuser.dto.CourseRecordDto;
 import com.ead.authuser.dto.JwtRecordDto;
 import com.ead.authuser.dto.LoginRecordDto;
 import com.ead.authuser.dto.UserRecordDto;
+import com.ead.authuser.exception.ErrorRecordResponse;
 import com.ead.authuser.service.UserService;
 import com.ead.authuser.validations.UserValidator;
 import com.fasterxml.jackson.annotation.JsonView;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -30,7 +34,7 @@ import static org.springframework.http.ResponseEntity.status;
 
 @RestController
 @RequestMapping("/auth")
-@Tag(name = "Authentication Controller")
+@Tag(name = "AuthenticationController")
 public class AuthenticationController {
 
     private final Logger logger = LoggerFactory.getLogger(AuthenticationController.class);
@@ -54,7 +58,8 @@ public class AuthenticationController {
 
     @Operation(
             summary = "Salvar dados de um novo usuário",
-            description = "End point responsável por salva dados de um novo usuário"
+            description = "End point responsável por salva dados de um novo usuário",
+            tags = {"AuthenticationController"}
     )
     @ApiResponses({
             @ApiResponse(
@@ -62,6 +67,64 @@ public class AuthenticationController {
                     description = "Retorna os dados de um novo usuário salvo",
                     content = @Content(
                             schema = @Schema(implementation = UserRecordDto.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = """
+                            Dados inválidos na requisição
+                            - Cadastro com email já existente na base de dados
+                            - Cadastro com username já existente na base de dados
+                            """,
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorRecordResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                        value = """
+                                                [
+                                                    {
+                                                        "codes": [
+                                                            "usernameConflict.userRecordDto.username",
+                                                            "usernameConflict.username",
+                                                            "usernameConflict.java.lang.String",
+                                                            "usernameConflict"
+                                                        ],
+                                                        "arguments": null,
+                                                        "defaultMessage": "Error: Username is Already Taken!",
+                                                        "objectName": "userRecordDto",
+                                                        "field": "username",
+                                                        "rejectedValue": "ronaldomelo",
+                                                        "bindingFailure": false,
+                                                        "code": "usernameConflict"
+                                                    },
+                                                    {
+                                                        "codes": [
+                                                            "emailConflict.userRecordDto.email",
+                                                            "emailConflict.email",
+                                                            "emailConflict.java.lang.String",
+                                                            "emailConflict"
+                                                        ],
+                                                        "arguments": null,
+                                                        "defaultMessage": "Error: Email is Already Taken!",
+                                                        "objectName": "userRecordDto",
+                                                        "field": "email",
+                                                        "rejectedValue": "ronaldo@pereiramelo.com",
+                                                        "bindingFailure": false,
+                                                        "code": "emailConflict"
+                                                    }
+                                                ]
+                                                """
+                                    )
+                            }
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Erro interno do sistema",
+                    content = @Content(
+                            array = @ArraySchema(
+                                    schema = @Schema(implementation = ErrorRecordResponse.class)
+                            )
                     )
             )
     })

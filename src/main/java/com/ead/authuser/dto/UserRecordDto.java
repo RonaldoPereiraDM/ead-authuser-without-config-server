@@ -59,6 +59,10 @@ public record UserRecordDto(
         @JsonView({UserView.RegistrationPost.class, UserView.UserPut.class})
         String phoneNumber,
 
+        @Schema(
+                description = "Imagem de perfil do usuário",
+                example = "https://aws.com/images/iujasdnfij.jpg"
+        )
         @NotBlank(groups = UserView.ImagePut.class, message = "Image URL is mandatory")
         @JsonView(UserView.ImagePut.class)
         String imageUrl
