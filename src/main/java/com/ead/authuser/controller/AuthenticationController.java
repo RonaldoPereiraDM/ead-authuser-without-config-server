@@ -1,10 +1,7 @@
 package com.ead.authuser.controller;
 
 import com.ead.authuser.configs.security.JwtProvider;
-import com.ead.authuser.dto.CourseRecordDto;
-import com.ead.authuser.dto.JwtRecordDto;
-import com.ead.authuser.dto.LoginRecordDto;
-import com.ead.authuser.dto.UserRecordDto;
+import com.ead.authuser.dto.*;
 import com.ead.authuser.exception.ErrorRecordResponse;
 import com.ead.authuser.service.UserService;
 import com.ead.authuser.validations.UserValidator;
@@ -77,7 +74,9 @@ public class AuthenticationController {
                             - Cadastro com username já existente na base de dados
                             """,
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class),
+                            array = @ArraySchema(
+                                    schema = @Schema(implementation = ErrorRecordResponse.class)
+                            ),
                             examples = {
                                     @ExampleObject(
                                         value = """
@@ -145,6 +144,46 @@ public class AuthenticationController {
         return status(OK).body(userService.registerUser(userRecordDto));
     }
 
+    @Operation(
+            summary = "Obter token de autorização",
+            description = """
+                    Fornece um token válido para acessar os recursos da API disponíveis conforme o perfil de usuário
+                    """
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Retorna um token válido para acesso de recursos da API",
+                    content = @Content(
+                            schema = @Schema(implementation = JwtRecordDto.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = """
+                            Dados inválidos na requisição
+                            - ocorre se os campos 'username' e 'password' estiverem vazios.
+                            """
+                            ,
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Usuário não encontrado",
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Erro interno do sistema",
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                    )
+            )
+    })
     @PostMapping("/login")
     public ResponseEntity<JwtRecordDto> authenticateUser(@RequestBody @Valid LoginRecordDto loginRecordDto) {
         UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(
@@ -159,6 +198,80 @@ public class AuthenticationController {
         return status(CREATED).body(jsonWebToken);
     }
 
+    @Operation(
+            summary = "Salvar dados de um novo usuário tipo ADMIN",
+            description = "End point responsável por salva dados de um novo usuário tipo ADMIN",
+            tags = {"AuthenticationController"}
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Retorna os dados de um novo usuário ADMIN salvo",
+                    content = @Content(
+                            schema = @Schema(implementation = UserRecordDto.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = """
+                            Dados inválidos na requisição
+                            - Cadastro com email já existente na base de dados
+                            - Cadastro com username já existente na base de dados
+                            """,
+                    content = @Content(
+                            array = @ArraySchema(
+                                    schema = @Schema(implementation = ErrorRecordResponse.class)
+                            ),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                [
+                                                    {
+                                                        "codes": [
+                                                            "usernameConflict.userRecordDto.username",
+                                                            "usernameConflict.username",
+                                                            "usernameConflict.java.lang.String",
+                                                            "usernameConflict"
+                                                        ],
+                                                        "arguments": null,
+                                                        "defaultMessage": "Error: Username is Already Taken!",
+                                                        "objectName": "userRecordDto",
+                                                        "field": "username",
+                                                        "rejectedValue": "ronaldomelo",
+                                                        "bindingFailure": false,
+                                                        "code": "usernameConflict"
+                                                    },
+                                                    {
+                                                        "codes": [
+                                                            "emailConflict.userRecordDto.email",
+                                                            "emailConflict.email",
+                                                            "emailConflict.java.lang.String",
+                                                            "emailConflict"
+                                                        ],
+                                                        "arguments": null,
+                                                        "defaultMessage": "Error: Email is Already Taken!",
+                                                        "objectName": "userRecordDto",
+                                                        "field": "email",
+                                                        "rejectedValue": "ronaldo@pereiramelo.com",
+                                                        "bindingFailure": false,
+                                                        "code": "emailConflict"
+                                                    }
+                                                ]
+                                                """
+                                    )
+                            }
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Erro interno do sistema",
+                    content = @Content(
+                            array = @ArraySchema(
+                                    schema = @Schema(implementation = ErrorRecordResponse.class)
+                            )
+                    )
+            )
+    })
     @PostMapping("/signup/admin/user")
     public ResponseEntity<Object> registerAdminUser(
             @RequestBody
@@ -172,16 +285,6 @@ public class AuthenticationController {
             return status(BAD_REQUEST).body(errors.getAllErrors());
         }
         return status(CREATED).body(userService.registerUserAdmin(userRecordDto));
-    }
-
-    @GetMapping("/logs")
-    public String index() {
-        logger.trace("TRACE");
-        logger.debug("DEBUG");
-        logger.info("INFO");
-        logger.warn("WARN");
-        logger.error("ERROR");
-        return "Logginh spring boot";
     }
 
 }
