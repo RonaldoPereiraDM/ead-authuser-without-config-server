@@ -85,16 +85,19 @@ management:
   endpoints:
     web:
       exposure:
-        # Lista de endpoints expostos via web
         include:
-          # Endpoint para atualizar propriedades em runtime
-          # Usado com @RefreshScope para recarregar beans sem restart
-          # Endpoint: POST /actuator/refresh
           - refresh
-
-          # Endpoint que retorna status da aplicação
-          # Endpoint: GET /actuator/health
           - health
+          - info
+          - metrics
+          - prometheus
+  endpoint:
+    prometheus:
+      enabled: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true
 
 logging:
   level:

@@ -30,12 +30,17 @@ public class WebSecurityConfig {
 
     private static final String[] AUTH_WHITELIST = {
             "/auth/**",
+            //Swagger
             "/swagger-ui/**",
             "/swagger-ui.html",
             "/api-docs",
             "/api-docs/swagger-config",
             "/swagger-resources/**",
-            "/webjars/**"
+            "/webjars/**",
+            //Actuator
+            "/actuator",
+            "/actuator/**"
+
     };
 
     private final UserDetailsServiceImpl userDetailsService;
