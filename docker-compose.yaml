@@ -91,13 +91,38 @@ services:
   #Prometheus
   prometheus:
     image: prom/prometheus:v2.35.0
-    container_name: authuser-prometheus
+    container_name: prometheus-authuser
     ports:
       - "9090:9090"
     volumes:
       - "./src/main/resources/prometheus.yml:/etc/prometheus/prometheus.yml"
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
+    networks:
+      - authuser-network
+
+  #Grafana
+  grafana:
+    image: grafana/grafana:12.0.2
+    container_name: grafana-authuser
+    ports:
+      - "3000:3000"
+    environment:
+      # Credenciais padrão de acesso
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      # Permite criação de usuários
+      - GF_USERS_ALLOW_SIGN_UP=false
+      # Configurações de tema (opcional)
+      - GF_USERS_DEFAULT_THEME=dark
+#    volumes:
+#      # Persiste dados do Grafana
+#      - grafana-storage:/var/lib/grafana
+#      # Configurações customizadas (opcional)
+#      # - ./grafana/dashboards:/var/lib/grafana/dashboards
+#      # - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
     networks:
       - authuser-network
 
