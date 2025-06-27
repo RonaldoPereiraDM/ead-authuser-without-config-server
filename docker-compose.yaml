@@ -115,16 +115,47 @@ services:
       - GF_USERS_ALLOW_SIGN_UP=false
       # Configurações de tema (opcional)
       - GF_USERS_DEFAULT_THEME=dark
-#    volumes:
-#      # Persiste dados do Grafana
-#      - grafana-storage:/var/lib/grafana
-#      # Configurações customizadas (opcional)
-#      # - ./grafana/dashboards:/var/lib/grafana/dashboards
-#      # - ./grafana/provisioning:/etc/grafana/provisioning
+    volumes:
+      # Persiste dados do Grafana
+      - grafana-storage:/var/lib/grafana
+      # Configurações customizadas (opcional)
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+      - ./grafana/provisioning:/etc/grafana/provisioning
     depends_on:
       - prometheus
+      - loki
     networks:
       - authuser-network
+
+  #Loki
+  loki:
+    image: grafana/loki:3.4.0
+    container_name: authuser-loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./loki/loki-config.yml:/etc/loki/local-config.yaml
+      - loki-storage:/loki
+    command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      - authuser-network
+
+  #Promptail
+  promtail:
+    image: grafana/promtail:3.4.0
+    container_name: authuser-promtail
+    ports:
+      - "9080:9080"
+    volumes:
+      - ./promtail/promtail-config.yml:/etc/promtail/config.yml
+      - /var/log:/var/log:ro
+      - ./logs:/app/logs:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    command: -config.file=/etc/promtail/config.yml
+    networks:
+      - authuser-network
+    depends_on:
+      - loki
 
 networks:
   authuser-network:
@@ -143,3 +174,5 @@ volumes:
   sonarqube_logs:
   postgresql:
   postgresql_data:
+  loki-storage:
+  grafana-storage:

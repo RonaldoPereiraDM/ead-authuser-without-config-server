@@ -24,9 +24,9 @@ spring:
           jdbc:
             lob:
               non-contextual-creation: true
-    output:
-      ansi:
-        enabled: Always # Habilita cores ANSI no console sempre
+  output:
+    ansi:
+      enabled: Always # Habilita cores ANSI no console sempre
     rabbitmq:
       host: localhost
       port: 5672
@@ -107,6 +107,16 @@ logging:
     org.hibernate: INFO
     org.flywaydb: INFO
     org.postgresql: INFO
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%t] %c{1} : %m%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%t] %c{1} : %m%n"
+  file:
+    name: ./logs/authuser.log
+  logback:
+    rollingpolicy:
+      file-name-pattern: ./logs/authuser.%d{yyyy-MM-dd}.%i.log
+      max-history: 30
+      max-file-size: 10MB
 
 resilience4j:
   circuitbreaker:
