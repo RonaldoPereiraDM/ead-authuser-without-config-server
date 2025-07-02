@@ -470,3 +470,46 @@ Caused by: java.net.SocketException: Connection reset
 2025-06-27 01:58:00.079 ERROR [http-nio-8087-exec-8] UserValidator : Error validation username: ronaldomelo
 2025-06-27 01:58:00.080 ERROR [http-nio-8087-exec-8] UserValidator : Error validation email: ronaldo@pereiramelo.com
 2025-06-27 03:41:58.300  INFO [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] SimpleMessageListenerContainer : Waiting for workers to finish.
+2025-06-28 15:15:50.672  INFO [main] AuthuserApplication : Starting AuthuserApplication using Java 21.0.4 with PID 25438 (/home/ronaldo/Documentos/codigos/projeto-decoder-2-0/microserviços sem config server/ead/authuser/target/classes started by ronaldo in /home/ronaldo/Documentos/codigos/projeto-decoder-2-0/microserviços sem config server/ead/authuser)
+2025-06-28 15:15:50.677  INFO [main] AuthuserApplication : The following 1 profile is active: "local"
+2025-06-28 15:15:51.530  INFO [main] RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-06-28 15:15:51.570  INFO [main] RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 35 ms. Found 2 JPA repository interfaces.
+2025-06-28 15:15:51.777  INFO [main] GenericScope : BeanFactory id=1dd7479f-4845-3e32-9281-c08c31aed6a4
+2025-06-28 15:15:52.292  INFO [main] TomcatWebServer : Tomcat initialized with port 8087 (http)
+2025-06-28 15:15:52.303  INFO [main] StandardService : Starting service [Tomcat]
+2025-06-28 15:15:52.303  INFO [main] StandardEngine : Starting Servlet engine: [Apache Tomcat/10.1.28]
+2025-06-28 15:15:52.339  INFO [main] [/ead-authuser] : Initializing Spring embedded WebApplicationContext
+2025-06-28 15:15:52.339  INFO [main] ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1630 ms
+2025-06-28 15:15:52.792  INFO [main] FlywayExecutor : Database: jdbc:postgresql://localhost:5434/ead-authuser-v2 (PostgreSQL 13.1)
+2025-06-28 15:15:52.814  INFO [main] JdbcTableSchemaHistory : Schema history table "ead-authuser-v2"."flyway_schema_history" does not exist yet
+2025-06-28 15:15:52.816  INFO [main] DbValidate : Successfully validated 3 migrations (execution time 00:00.009s)
+2025-06-28 15:15:52.826  INFO [main] JdbcTableSchemaHistory : Creating Schema History table "ead-authuser-v2"."flyway_schema_history" ...
+2025-06-28 15:15:52.867  WARN [main] DefaultSqlScriptExecutor : DB: schema "ead-authuser-v2" already exists, skipping (SQL State: 42P06 - Error Code: 0)
+2025-06-28 15:15:52.879  INFO [main] DbMigrate : Current version of schema "ead-authuser-v2": << Empty Schema >>
+2025-06-28 15:15:52.884  INFO [main] DbMigrate : Migrating schema "ead-authuser-v2" to version "1 - create table tb users"
+2025-06-28 15:15:52.942  INFO [main] DbMigrate : Migrating schema "ead-authuser-v2" to version "2 - create tb roles"
+2025-06-28 15:15:52.958  INFO [main] DbMigrate : Migrating schema "ead-authuser-v2" to version "3 - create tb users roles"
+2025-06-28 15:15:52.973  INFO [main] DbMigrate : Successfully applied 3 migrations to schema "ead-authuser-v2", now at version v3 (execution time 00:00.057s)
+2025-06-28 15:15:52.978  WARN [main] DefaultSqlScriptExecutor : DB: schema "ead-authuser-v2" already exists, skipping (SQL State: 42P06 - Error Code: 0)
+2025-06-28 15:15:52.992  INFO [main] SqlScriptCallbackFactory : Executing SQL callback: afterMigrate - 
+2025-06-28 15:15:53.075  INFO [main] HikariDataSource : HikariPool-1 - Starting...
+2025-06-28 15:15:53.085  INFO [main] HikariPool : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@69ae7632
+2025-06-28 15:15:53.086  INFO [main] HikariDataSource : HikariPool-1 - Start completed.
+2025-06-28 15:15:53.112  INFO [main] LogHelper : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-06-28 15:15:53.156  INFO [main] Version : HHH000412: Hibernate ORM core version 6.5.2.Final
+2025-06-28 15:15:53.177  INFO [main] RegionFactoryInitiator : HHH000026: Second-level cache disabled
+2025-06-28 15:15:53.366  INFO [main] SpringPersistenceUnitInfo : No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-06-28 15:15:54.075  INFO [main] JtaPlatformInitiator : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-06-28 15:15:54.077  INFO [main] LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-06-28 15:15:54.990  INFO [main] InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name userDetailsServiceImpl
+2025-06-28 15:15:55.162  WARN [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-06-28 15:15:55.922  INFO [main] EndpointLinksResolver : Exposing 5 endpoints beneath base path '/actuator'
+2025-06-28 15:15:56.932  INFO [main] TomcatWebServer : Tomcat started on port 8087 (http) with context path '/ead-authuser'
+2025-06-28 15:15:56.985  INFO [main] CachingConnectionFactory : Attempting to connect to: [localhost:5672]
+2025-06-28 15:15:57.009  INFO [main] CachingConnectionFactory : Created new connection: rabbitConnectionFactory#282919de:0/SimpleConnection@232a4cc5 [delegate=amqp://guest@127.0.0.1:5672/, localPort=45254]
+2025-06-28 15:15:57.076  INFO [main] AuthuserApplication : Started AuthuserApplication in 6.785 seconds (process running for 7.313)
+2025-06-28 15:15:57.642  INFO [RMI TCP Connection(4)-127.0.0.1] [/ead-authuser] : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-06-28 15:15:57.643  INFO [RMI TCP Connection(4)-127.0.0.1] DispatcherServlet : Initializing Servlet 'dispatcherServlet'
+2025-06-28 15:15:57.645  INFO [RMI TCP Connection(4)-127.0.0.1] DispatcherServlet : Completed initialization in 2 ms
+2025-06-28 15:21:51.696  INFO [http-nio-8087-exec-10] AbstractOpenApiResource : Init duration for springdoc-openapi is: 369 ms
+2025-06-29 04:19:38.714  INFO [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-2] SimpleMessageListenerContainer : Waiting for workers to finish.

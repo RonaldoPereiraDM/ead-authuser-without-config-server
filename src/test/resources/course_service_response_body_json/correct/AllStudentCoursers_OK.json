@@ -1,0 +1,27 @@
+{
+  "content":
+  [
+    {
+      "name": "Java Avançado para Desenvolvedores",
+      "description": "Curso completo de Java com foco em conceitos avançados, padrões de projeto e boas práticas de desenvolvimento.",
+      "courseStatus": "IN_PROGRESS",
+      "courseLevel": "INTERMEDIARY",
+      "userInstructor": "accbd536-e173-4836-aa06-e20c4be475df",
+      "imageUrl": "https://example.com/courses/java-advanced.jpg"
+    },
+    {
+      "name": "Java Básico para Desenvolvedores",
+      "description": "Curso completo de Java com foco em conceitos básicos da linguagem Java.",
+      "courseStatus": "IN_PROGRESS",
+      "courseLevel": "INTERMEDIARY",
+      "userInstructor": "ad48df6c-28f3-46ed-9e26-43a0edef0152",
+      "imageUrl": "https://example.com/courses/java-midlevel.jpg"
+    }
+  ],
+  "page": {
+    "size": 2,
+    "totalElements": 2,
+    "totalPages": 1,
+    "number": 0
+  }
+}
