@@ -157,17 +157,19 @@ services:
     depends_on:
       - loki
 
-  # Wiremock
-#  wiremock:
-#    image: "wiremock/wiremock:3.13.0"
-#    container_name: my_wiremock
-#    volumes:
-#      - ./extensions:/var/wiremock/extensions
-#      - ./__files:/home/wiremock/__files
-#      - ./mappings:/home/wiremock/mappings
-#    entrypoint: [ "/docker-entrypoint.sh", "--global-response-templating", "--disable-gzip", "--verbose" ]
-#    networks:
-#      - authuser-network
+  # TO DO - Integrar o REST DOCS
+  wiremock:
+    image: "wiremock/wiremock:3.13.0"
+    container_name: authuser-wiremock
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./extensions:/var/wiremock/extensions
+      - ./__files:/home/wiremock/__files
+      - ./mappings:/home/wiremock/mappings
+    entrypoint: ["/docker-entrypoint.sh", "--global-response-templating", "--disable-gzip", "--verbose"]
+    networks:
+      - authuser-network
 
 networks:
   authuser-network:

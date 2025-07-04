@@ -3,9 +3,8 @@ package com.ead.authuser.clients;
 import com.ead.authuser.dto.CourseRecordDto;
 import com.ead.authuser.utils.ResourceUtils;
 import com.github.tomakehurst.wiremock.WireMockServer;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -28,7 +27,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class CourseClientTest {
 
-    private WireMockServer wireMockServer;
+    private static WireMockServer wireMockServer;
 
     @Mock
     private RestClient.Builder restClientBuilder;
@@ -38,16 +37,30 @@ class CourseClientTest {
     private CourseClient courseClient;
     private static final String USER_TOKEN = "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlNDI1OGYxNy00MjU5LTRkZjYtODEwYS05NjcwMjUxNzVmZDgiLCJyb2xlcyI6IlJPTEVfSU5TVFJVQ1RPUixST0xFX1VTRVIiLCJpYXQiOjE3NTA2NDIzMTUsImV4cCI6MTc1MDY1NjcxNX0.RbW5-AfSwamI8CHZEY7YRDll-kkyXTv9vTUir8f9nMA6QDn17q5mvU_bNLtkTc9-VWQY9exhs3E2mTNNjvKUGw";
 
+    // OPÇÃO A: Setup uma vez para toda a classe
+    @BeforeAll
+    static void setUpClass() {
+        wireMockServer = new WireMockServer(WireMockConfiguration.options()
+                .port(8082)
+                .notifier(new com.github.tomakehurst.wiremock.common.ConsoleNotifier(false)));
+        wireMockServer.start();
+    }
+
+    @AfterAll
+    static void tearDownClass() {
+        if (wireMockServer != null && wireMockServer.isRunning()) {
+            wireMockServer.stop();
+        }
+    }
+
     @BeforeEach
     void setUp() {
-        // Inicia o WireMock server - VERSÃO SIMPLIFICADA
-        wireMockServer = new WireMockServer(8089);
-        wireMockServer.start();
+        // Reset apenas os stubs, mantém o servidor rodando
+        wireMockServer.resetAll();
 
-        // Configura o WireMock para usar o servidor local
-        configureFor("localhost", 8089);
+        configureFor("localhost", 8082);
 
-        String baseUrl = "http://localhost:8089";
+        String baseUrl = "http://localhost:8082";
 
         RestClient restClient = RestClient.builder()
                 .baseUrl(baseUrl)
@@ -57,6 +70,12 @@ class CourseClientTest {
 
         courseClient = new CourseClient(restClientBuilder);
         ReflectionTestUtils.setField(courseClient, "baseUrlCourse", baseUrl);
+    }
+
+    @AfterEach
+    void tearDown() {
+        // Limpa apenas os stubs entre testes
+        wireMockServer.resetAll();
     }
 
     @Test
@@ -87,6 +106,7 @@ class CourseClientTest {
     @Test
     @DisplayName("Should thrown AccessDeniedException when course api response have status 403 FORBIDDEN")
     void shouldThrownAccessDeniedException() {
+
         // Given
         UUID userId = fromString("e1b6f1b8-c25d-40a1-9460-8c510cc478fa");
         Pageable pageable = PageRequest.of(0, 10);

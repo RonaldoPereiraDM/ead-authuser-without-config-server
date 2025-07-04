@@ -27,8 +27,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static com.ead.authuser.enums.ActionType.*;
-import static com.ead.authuser.enums.RoleType.ROLE_ADMIN;
-import static com.ead.authuser.enums.RoleType.ROLE_USER;
+import static com.ead.authuser.enums.RoleType.*;
 import static com.ead.authuser.enums.UserStatus.ACTIVE;
 import static com.ead.authuser.enums.UserType.ADMIN;
 import static com.ead.authuser.enums.UserType.USER;
@@ -149,7 +148,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Page<UserModel> findAll(Specification<UserModel> spec, Pageable pageable) {
         Page<UserModel> all = userRepository.findAll(spec, pageable);
-        logger.info("[SERVICE] Users finded {}", all.get());
+        logger.info("[SERVICE] Users found {}", all.get());
         return all;
     }
 
@@ -158,7 +157,7 @@ public class UserServiceImpl implements UserService {
     public UserModel registerInstructor(UserModel userModel) {
         userModel.setUserType(UserType.INSTRUCTOR);
         userModel.setLastUpdateDate(LocalDateTime.now(ZoneId.of("UTC")));
-        RoleModel roleUser = roleService.findByRoleName(ROLE_USER);
+        RoleModel roleUser = roleService.findByRoleName(ROLE_INSTRUCTOR);
         userModel.getRoles().add(roleUser);
         UserModel userModelSaved = userRepository.save(userModel);
         UserEventDto userEventDto = userModel.convertToUserEventDto(UPDATE);
