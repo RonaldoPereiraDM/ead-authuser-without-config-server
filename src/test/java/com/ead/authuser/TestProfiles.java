@@ -1,0 +1,10 @@
+package com.ead.authuser;
+
+public final class TestProfiles {
+
+  private TestProfiles() {
+  }
+
+  public static final String TEST_CONTAINERS = "test-containers";
+  public static final String IT = "it";
+}
