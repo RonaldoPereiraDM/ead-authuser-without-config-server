@@ -87,12 +87,17 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
     }
 
     private final String correctUserToRegisterJson = getContentFromResource("/json/correct/register_user.json");
-    private final static String correctUserToRegisterJsonWithEmptyEmail = getContentFromResource("/json/incorrect/registerUser/register_user.json");
-    private final static String correctUserToRegisterJsonWithEmptyFullName = getContentFromResource("/json/incorrect/registerUser/register_user.json");
-    private final static String correctUserToRegisterJsonWithEmptyImageUrl = getContentFromResource("/json/incorrect/registerUser/register_user.json");
-    private final static String correctUserToRegisterJsonWithEmptyPassword = getContentFromResource("/json/incorrect/registerUser/register_user.json");
-    private final static String correctUserToRegisterJsonWithEmptyPhoneNumber = getContentFromResource("/json/incorrect/registerUser/register_user.json");
-    private final static String correctUserToRegisterJsonWithEmptyUserName = getContentFromResource("/json/incorrect/registerUser/register_user.json");
+    private final static String correctUserToRegisterJsonWithEmptyEmail = getContentFromResource("/json/incorrect/registerUser/register_user_empty_email.json");
+    private final static String correctUserToRegisterJsonWithEmptyFullName = getContentFromResource("/json/incorrect/registerUser/register_user_empty_fullName.json");
+    //imageURl is valid only update image endpoint
+    private final static String correctUserToRegisterJsonWithEmptyImageUrl = getContentFromResource("/json/incorrect/registerUser/register_user_empty_imageUrl.json");
+    private final static String correctUserToRegisterJsonWithEmptyPassword = getContentFromResource("/json/incorrect/registerUser/register_user_empty_password.json");
+    private final static String correctUserToRegisterJsonWithEmptyPhoneNumber = getContentFromResource("/json/incorrect/registerUser/register_user_empty_phoneNumber.json");
+    private final static String correctUserToRegisterJsonWithEmptyUserName = getContentFromResource("/json/incorrect/registerUser/register_user_empty_userName.json");
+    private final static String correctUserToRegisterJsonWithMinUserName = getContentFromResource("/json/incorrect/registerUser/register_min_userName.json");
+    private final static String correctUserToRegisterJsonWithMaxUserName = getContentFromResource("/json/incorrect/registerUser/register_max_userName.json");
+
+
 
     @Test
     @DisplayName("Should return 200 OK when user is registered")
@@ -126,10 +131,11 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
         return Stream.of(
                 Arguments.of(correctUserToRegisterJsonWithEmptyEmail),
                 Arguments.of(correctUserToRegisterJsonWithEmptyFullName),
-                Arguments.of(correctUserToRegisterJsonWithEmptyImageUrl),
                 Arguments.of(correctUserToRegisterJsonWithEmptyPassword),
                 Arguments.of(correctUserToRegisterJsonWithEmptyPhoneNumber),
-                Arguments.of(correctUserToRegisterJsonWithEmptyUserName)
+                Arguments.of(correctUserToRegisterJsonWithEmptyUserName),
+                Arguments.of(correctUserToRegisterJsonWithMinUserName),
+                Arguments.of(correctUserToRegisterJsonWithMaxUserName)
         );
     }
 
