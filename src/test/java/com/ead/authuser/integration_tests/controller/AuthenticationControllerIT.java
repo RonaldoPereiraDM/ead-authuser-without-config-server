@@ -28,8 +28,7 @@ import static com.ead.authuser.integration_tests.container_constants.ContainerIm
 import static com.ead.authuser.utils.ResourceUtils.getContentFromResource;
 import static io.restassured.RestAssured.given;
 import static io.restassured.http.ContentType.JSON;
-import static org.springframework.http.HttpStatus.BAD_REQUEST;
-import static org.springframework.http.HttpStatus.OK;
+import static org.springframework.http.HttpStatus.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
@@ -97,7 +96,10 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
     private final static String correctUserToRegisterJsonWithMinUserName = getContentFromResource("/json/incorrect/registerUser/register_min_userName.json");
     private final static String correctUserToRegisterJsonWithMaxUserName = getContentFromResource("/json/incorrect/registerUser/register_max_userName.json");
 
-
+    private final static String userLogin = getContentFromResource("/json/correct/userLogin/userLogin.json");
+    private final static String userAdminLogin = getContentFromResource("/json/correct/userLogin/adminUserLogin.json");
+    private final static String userInstructorLogin = getContentFromResource("/json/correct/userLogin/instructorUserLogin.json");
+    private final static String userStudentLogin = getContentFromResource("/json/correct/userLogin/studentUserLogin.json");
 
     @Test
     @DisplayName("Should return 200 OK when user is registered")
@@ -107,9 +109,9 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
                 .body(correctUserToRegisterJson)
                 .contentType(JSON)
                 .accept(JSON)
-                .when()
+        .when()
                 .post("/auth/signup")
-                .then()
+        .then()
                 .statusCode(OK.value());
     }
 
@@ -121,10 +123,26 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
                 .body(requestBody)
                 .contentType(JSON)
                 .accept(JSON)
-                .when()
+        when()
                 .post("/auth/signup")
-                .then()
+        .then()
                 .statusCode(BAD_REQUEST.value());
+    }
+
+
+    //quando voltar - continuar olhando exemplo de teste da documentação, deixei o link nas anotações do rest assure
+    @ParameterizedTest
+    @DisplayName("Should return 200 OK when any user type get your token")
+    @MethodSource("provideRequestBodiesWithUserDataToLogin")
+    public void shouldReturnOKWhenUserGetYourToken(String requestBody) {
+        given()
+                .body(requestBody)
+                .contentType(JSON)
+                .accept(JSON)
+        .when()
+                .post("/auth/login")
+        .then()
+                .statusCode(CREATED.value());
     }
 
     private static Stream<Arguments> provideResponseBodiesWithInvalidFields() {
@@ -136,6 +154,15 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
                 Arguments.of(correctUserToRegisterJsonWithEmptyUserName),
                 Arguments.of(correctUserToRegisterJsonWithMinUserName),
                 Arguments.of(correctUserToRegisterJsonWithMaxUserName)
+        );
+    }
+
+    private static Stream<Arguments> provideRequestBodiesWithUserDataToLogin() {
+        return Stream.of(
+                Arguments.of(userLogin),
+                Arguments.of(userAdminLogin),
+                Arguments.of(userInstructorLogin),
+                Arguments.of(userStudentLogin)
         );
     }
 
