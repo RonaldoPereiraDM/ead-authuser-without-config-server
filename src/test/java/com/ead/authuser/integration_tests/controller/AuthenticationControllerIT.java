@@ -5,6 +5,7 @@ import com.ead.authuser.models.UserModel;
 import com.ead.authuser.repository.RoleRepository;
 import com.ead.authuser.repository.UserRepository;
 import io.restassured.RestAssured;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -52,7 +53,7 @@ import static org.springframework.http.HttpStatus.*;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
 @ActiveProfiles(IT)
-@DisplayName("UserServiceImpl: tests with PostgreSQL, RabbitMQ Testcontainers database and whole Spring context")
+@DisplayName("AuthencationController: tests with PostgreSQL, RabbitMQ Testcontainers database and whole Spring context")
 @Tag(FLYWAY_TAG)
 public class AuthenticationControllerIT {
 
@@ -104,10 +105,13 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
     private int port;
 
     @BeforeEach
-    void init() {
+    void init(@Autowired Flyway flyway) {
         RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
         RestAssured.port = port;
         RestAssured.basePath = "/ead-authuser";
+
+        flyway.clean();
+        flyway.migrate();
     }
 
     private final String correctUserToRegisterJson = getContentFromResource("/json/correct/register_user.json");
@@ -232,6 +236,11 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
         assertThat(userAdminRoles, not(contains(roleUser, roleInstructor, roleStudent)));
     }
 
+    //@ParameterizedTest
+    @DisplayName("Should login user with a valide JWT")
+    public void shouldLoginUserWithAValideJWT(){
+
+    }
 
     private static Stream<Arguments> provideResponseBodiesWithInvalidFields() {
         return Stream.of(
