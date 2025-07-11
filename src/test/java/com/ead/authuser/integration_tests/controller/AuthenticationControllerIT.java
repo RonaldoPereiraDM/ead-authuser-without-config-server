@@ -147,9 +147,9 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
     }
 
     @ParameterizedTest
-    @DisplayName("Should return 400 BAD REQUEST for invalid request bodies")
+    @DisplayName("Should return 400 BAD REQUEST for invalid request bodies when save user")
     @MethodSource("provideResponseBodiesWithInvalidFields")
-    public void shouldReturnBadRequest(String requestBody) {
+    public void shouldReturnBadRequestWhenSaveUser(String requestBody) {
         given()
                 .body(requestBody)
                 .contentType(JSON)
@@ -234,6 +234,20 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
         Optional<RoleModel> roleInstructor = roleRepository.findByRoleName(ROLE_INSTRUCTOR);
         Optional<RoleModel> roleStudent = roleRepository.findByRoleName(ROLE_STUDENT);
         assertThat(userAdminRoles, not(contains(roleUser, roleInstructor, roleStudent)));
+    }
+
+    @ParameterizedTest
+    @DisplayName("Should return 400 BAD REQUEST for invalid request bodies when save admin user")
+    @MethodSource("provideResponseBodiesWithInvalidFields")
+    public void shouldReturnBadRequestWhenSaveAdmin(String requestBody) {
+        given()
+                .body(requestBody)
+                .contentType(JSON)
+                .accept(JSON)
+                .when()
+                .post("/auth/signup/admin/user")
+                .then()
+                .statusCode(BAD_REQUEST.value());
     }
 
     //@ParameterizedTest
