@@ -244,16 +244,10 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
                 .body(requestBody)
                 .contentType(JSON)
                 .accept(JSON)
-                .when()
+        .when()
                 .post("/auth/signup/admin/user")
-                .then()
+        .then()
                 .statusCode(BAD_REQUEST.value());
-    }
-
-    //@ParameterizedTest
-    @DisplayName("Should login user with a valide JWT")
-    public void shouldLoginUserWithAValideJWT(){
-
     }
 
     private static Stream<Arguments> provideResponseBodiesWithInvalidFields() {
