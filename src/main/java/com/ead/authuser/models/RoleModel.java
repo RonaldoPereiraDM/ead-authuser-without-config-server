@@ -7,6 +7,7 @@ import org.springframework.security.core.GrantedAuthority;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -46,4 +47,15 @@ public class RoleModel implements GrantedAuthority, Serializable {
         this.roleName = roleName;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        RoleModel roleModel = (RoleModel) o;
+        return Objects.equals(roleId, roleModel.roleId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(roleId);
+    }
 }

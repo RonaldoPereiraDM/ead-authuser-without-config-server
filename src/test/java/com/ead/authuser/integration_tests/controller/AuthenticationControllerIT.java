@@ -1,5 +1,9 @@
 package com.ead.authuser.integration_tests.controller;
 
+import com.ead.authuser.models.RoleModel;
+import com.ead.authuser.models.UserModel;
+import com.ead.authuser.repository.RoleRepository;
+import com.ead.authuser.repository.UserRepository;
 import io.restassured.RestAssured;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -8,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
@@ -18,16 +23,30 @@ import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+
+import static com.ead.authuser.enums.RoleType.*;
+import static org.hamcrest.MatcherAssert.assertThat;
+
 import java.time.Duration;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import static com.ead.authuser.TestProfiles.IT;
 import static com.ead.authuser.TestTags.FLYWAY_TAG;
+import static com.ead.authuser.enums.UserStatus.ACTIVE;
+import static com.ead.authuser.enums.UserType.ADMIN;
 import static com.ead.authuser.integration_tests.container_constants.ContainerImagens.POSTGRESQL_CONTAINER_IMAGE;
 import static com.ead.authuser.integration_tests.container_constants.ContainerImagens.RABBITMQ_CONTAINER_IMAGE;
 import static com.ead.authuser.utils.ResourceUtils.getContentFromResource;
 import static io.restassured.RestAssured.given;
 import static io.restassured.http.ContentType.JSON;
+
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.contains;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.http.HttpStatus.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -75,6 +94,12 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
         registry.add("spring.rabbitmq.port", rabbitMQContainer::getFirstMappedPort);
     }
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private RoleRepository roleRepository;
+
     @LocalServerPort
     private int port;
 
@@ -101,6 +126,8 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
     private final static String userInstructorLogin = getContentFromResource("/json/correct/userLogin/instructorUserLogin.json");
     private final static String userStudentLogin = getContentFromResource("/json/correct/userLogin/studentUserLogin.json");
 
+    private final String correctAdminUserToRegisterJson = getContentFromResource("/json/correct/register_admin_user.json");
+
     @Test
     @DisplayName("Should return 200 OK when user is registered")
     public void shouldReturnOK() {
@@ -123,7 +150,7 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
                 .body(requestBody)
                 .contentType(JSON)
                 .accept(JSON)
-        when()
+        .when()
                 .post("/auth/signup")
         .then()
                 .statusCode(BAD_REQUEST.value());
@@ -144,6 +171,67 @@ to avoid flyway use the default 'public' squeme of PostgreSQL
         .then()
                 .statusCode(CREATED.value());
     }
+
+    @Test
+    @DisplayName("Should save user as admin")
+    public void shouldSaveUserAsAdmin(){
+
+        String userId = given()
+                .body(correctAdminUserToRegisterJson)
+                .contentType(JSON)
+                .accept(JSON)
+        .when()
+                .post("/auth/signup/admin/user")
+        .then()
+                .statusCode(CREATED.value())
+        .extract()
+                .path("userId");
+
+        //check how is saved
+        Optional<UserModel> userModel = userRepository.findById(UUID.fromString(userId));
+        assertTrue(userModel.isPresent());
+
+        UserModel userModelOp = userModel.get();
+        assertEquals(ADMIN, userModelOp.getUserType());
+        assertEquals(ACTIVE, userModelOp.getUserStatus());
+
+        Set<RoleModel> userAdminRoles = userModelOp.getRoles();
+        RoleModel roleModel = new RoleModel();
+        roleModel.setRoleName(ROLE_ADMIN);
+        boolean hasAdminRole = userAdminRoles.stream()
+                .map(RoleModel::getRoleName)
+                .anyMatch(ur -> ur.equals(roleModel.getRoleName()));
+
+        roleModel.setRoleName(ROLE_USER);
+        boolean hasNoUserRole = userAdminRoles.stream()
+                .map(RoleModel::getRoleName)
+                .anyMatch(ur -> ur.equals(roleModel.getRoleName()));
+
+        roleModel.setRoleName(ROLE_INSTRUCTOR);
+        boolean hasNoInstructorRole = userAdminRoles.stream()
+                .map(RoleModel::getRoleName)
+                .anyMatch(ur -> ur.equals(roleModel.getRoleName()));
+
+        roleModel.setRoleName(ROLE_STUDENT);
+        boolean hasNoStudentRole = userAdminRoles.stream()
+                .map(RoleModel::getRoleName)
+                .anyMatch(ur -> ur.equals(roleModel.getRoleName()));
+
+        assertTrue(hasAdminRole);
+        assertFalse(hasNoUserRole);
+        assertFalse(hasNoInstructorRole);
+        assertFalse(hasNoStudentRole);
+
+        //other to check user admin contains an admin role
+        RoleModel adminRole = roleRepository.findByRoleName(ROLE_ADMIN).get();
+        assertThat(userAdminRoles, hasItem(adminRole));
+
+        Optional<RoleModel> roleUser = roleRepository.findByRoleName(ROLE_USER);
+        Optional<RoleModel> roleInstructor = roleRepository.findByRoleName(ROLE_INSTRUCTOR);
+        Optional<RoleModel> roleStudent = roleRepository.findByRoleName(ROLE_STUDENT);
+        assertThat(userAdminRoles, not(contains(roleUser, roleInstructor, roleStudent)));
+    }
+
 
     private static Stream<Arguments> provideResponseBodiesWithInvalidFields() {
         return Stream.of(
