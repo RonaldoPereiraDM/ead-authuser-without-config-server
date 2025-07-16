@@ -8,14 +8,20 @@ import org.junit.jupiter.api.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.web.context.WebApplicationContext;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-
+import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import java.time.Duration;
 
 import static com.ead.authuser.TestProfiles.IT;
@@ -29,6 +35,9 @@ import static com.ead.authuser.integration_tests.container_constants.ContainerIm
 @DisplayName("Containers")
 @Tag(FLYWAY_TAG)
 public abstract class BaseContainersIT {
+
+    @Autowired
+    WebApplicationContext context;
 
     @Container
     static PostgreSQLContainer<?> postgresContainer = new PostgreSQLContainer<>(POSTGRESQL_CONTAINER_IMAGE)
@@ -74,6 +83,9 @@ public abstract class BaseContainersIT {
 
         flyway.clean();
         flyway.migrate();
+
+        RestAssuredMockMvc.webAppContextSetup(context);
+
     }
 
 }

@@ -7,4 +7,5 @@ public final class TestProfiles {
 
   public static final String TEST_CONTAINERS = "test-containers";
   public static final String IT = "it";
+  public static final String CONTRACTS = "contracts";
 }
