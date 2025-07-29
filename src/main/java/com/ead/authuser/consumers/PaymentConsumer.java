@@ -23,7 +23,7 @@ import static com.ead.authuser.enums.UserType.STUDENT;
 import static com.ead.authuser.enums.UserType.USER;
 import static org.springframework.amqp.core.ExchangeTypes.FANOUT;
 
-@Component
+//@Component
 public class PaymentConsumer {
 
     private final Logger logger = LoggerFactory.getLogger(PaymentConsumer.class);
@@ -39,19 +39,19 @@ public class PaymentConsumer {
         this.roleService = roleService;
     }
 
-    @RabbitListener(
-            bindings = @QueueBinding
-                    (
-                            value = @Queue(
-                                    value = "${ead.broker.queue.paymentEventQueue.name}",
-                                    durable = "true"
-                            ),
-                            exchange = @Exchange(
-                                    value = "${ead.broker.exchange.paymentEvent}",
-                                    type = FANOUT,
-                                    ignoreDeclarationExceptions = "true"
-                            )
-                    ))
+//    @RabbitListener(
+//            bindings = @QueueBinding
+//                    (
+//                            value = @Queue(
+//                                    value = "${ead.broker.queue.paymentEventQueue.name}",
+//                                    durable = "true"
+//                            ),
+//                            exchange = @Exchange(
+//                                    value = "${ead.broker.exchange.paymentEvent}",
+//                                    type = FANOUT,
+//                                    ignoreDeclarationExceptions = "true"
+//                            )
+//                    ))
     public void listentUserEvent(@Payload PaymentEventRecordDto paymentEventRecordDto) {
         logger.info("[CONSUMER] Received payment user: {}", paymentEventRecordDto.paymentId());
         UserModel userModel = userService.findbyId(paymentEventRecordDto.userId()).get();
