@@ -411,3 +411,5 @@ Seguir [Conventional Commits](https://conventionalcommits.org/):
 - **Monitoramento**: [Link para dashboards]
 
 ---
+
+sugestao para documentar melhor a parte de arquitetura limpa: https://github.com/educostadev/Designing-Hexagonal-Architecture-with-Java-SpringBoot

@@ -14,3 +14,8 @@ JSON data with invalid fields must be declared as **final static or static**"
 
 ## Flyway 
  - ### [Spring Boot & Flyway - clear database between integration tests](https://maciejwalkowiak.com/blog/spring-boot-flyway-clear-database-integration-tests/)
+
+
+- Alguns links que eu usei para me auxiliarem nos testes de integração:
+    - [Rest Assure](https://github.com/rest-assured/rest-assured/wiki/Usage#json-schema-validation)
+    - [Testing with Hamcrest](https://www.baeldung.com/java-junit-hamcrest-guide) 

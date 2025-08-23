@@ -41,7 +41,7 @@ public abstract class BaseContainersIT {
 
     @Container
     static PostgreSQLContainer<?> postgresContainer = new PostgreSQLContainer<>(POSTGRESQL_CONTAINER_IMAGE)
-            .withDatabaseName("ead-authuser-v2")
+            .withDatabaseName("consumer-db")
             .withUsername("ronaldo")
             .withPassword("ronaldo")
             .withInitScript("init.sql") // Busca automaticamente em src/test/resources/
