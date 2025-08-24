@@ -1,16 +1,13 @@
 package com.ead.authuser.contracts;
 
 
-import com.ead.authuser.integration_tests.containers.BaseContainersIT;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -24,11 +21,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.Duration;
 
 import static com.ead.authuser.TestProfiles.CONTRACTS;
-import static com.ead.authuser.TestProfiles.IT;
 import static com.ead.authuser.TestTags.CONTRACTS_TAG;
-import static com.ead.authuser.TestTags.FLYWAY_TAG;
-import static com.ead.authuser.integration_tests.container_constants.ContainerImagens.POSTGRESQL_CONTAINER_IMAGE;
-import static com.ead.authuser.integration_tests.container_constants.ContainerImagens.RABBITMQ_CONTAINER_IMAGE;
+import static com.ead.authuser.it.containers.container_constants.ContainerImagens.POSTGRESQL_CONTAINER_IMAGE;
+import static com.ead.authuser.it.containers.container_constants.ContainerImagens.RABBITMQ_CONTAINER_IMAGE;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 
 @WithMockUser(username = "vladimir.putin", roles = {"USER", "ADMIN", "INSTRUCTOR"})

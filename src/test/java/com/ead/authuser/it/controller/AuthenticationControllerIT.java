@@ -1,21 +1,30 @@
-package com.ead.authuser.integration_tests.controller;
+package com.ead.authuser.it.controller;
 
-import com.ead.authuser.integration_tests.containers.BaseContainersIT;
+import com.ead.authuser.dto.UserEventDto;
+import com.ead.authuser.it.containers.BaseContainersIT;
 import com.ead.authuser.models.RoleModel;
 import com.ead.authuser.models.UserModel;
 import com.ead.authuser.repository.RoleRepository;
 import com.ead.authuser.repository.UserRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.stream.binder.test.OutputDestination;
+import org.springframework.cloud.stream.binder.test.TestChannelBinderConfiguration;
+import org.springframework.context.annotation.Import;
+import org.springframework.messaging.Message;
 
 
 import static com.ead.authuser.enums.RoleType.*;
+import static com.ead.authuser.enums.UserType.USER;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+import java.io.IOException;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -27,12 +36,12 @@ import static com.ead.authuser.utils.ResourceUtils.getContentFromResource;
 import static io.restassured.RestAssured.given;
 import static io.restassured.http.ContentType.JSON;
 
-import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.*;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.http.HttpStatus.*;
 
+@Import(TestChannelBinderConfiguration.class)
 public class AuthenticationControllerIT extends BaseContainersIT {
 
     @Autowired
@@ -41,7 +50,13 @@ public class AuthenticationControllerIT extends BaseContainersIT {
     @Autowired
     private RoleRepository roleRepository;
 
-    private final String correctUserToRegisterJson = getContentFromResource("/json/correct/register_user.json");
+    @Autowired
+    private OutputDestination outputDestination;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    private final static String correctUserToRegisterJson = getContentFromResource("/json/correct/register_user.json");
     private final static String correctUserToRegisterJsonWithEmptyEmail = getContentFromResource("/json/incorrect/registerUser/register_user_empty_email.json");
     private final static String correctUserToRegisterJsonWithEmptyFullName = getContentFromResource("/json/incorrect/registerUser/register_user_empty_fullName.json");
     //imageURl is valid only update image endpoint
@@ -59,10 +74,13 @@ public class AuthenticationControllerIT extends BaseContainersIT {
 
     private final String correctAdminUserToRegisterJson = getContentFromResource("/json/correct/register_admin_user.json");
 
+    private static final String USER_EVENT_BINDING_NAME = "ead.userevent";
+
     @Test
     @DisplayName("Should return 200 OK when user is registered")
-    public void shouldReturnOK() {
+    public void shouldReturnOK() throws IOException {
 
+        UserModel userModel =
         given()
                 .body(correctUserToRegisterJson)
                 .contentType(JSON)
@@ -70,7 +88,33 @@ public class AuthenticationControllerIT extends BaseContainersIT {
         .when()
                 .post("/auth/signup")
         .then()
-                .statusCode(OK.value());
+                .statusCode(OK.value())
+                .body("userId", notNullValue())
+                .body("userName", equalTo("ronaldomelo"))
+                .body("email", equalTo("ronaldo@pereiramelo.com"))
+                .body("fullName", equalTo("Ronaldo Melo"))
+                .body("userStatus", equalTo(ACTIVE.name()))
+                .body("userType", equalTo(USER.name()))
+                .body("phoneNumber", equalTo("93 99124 9586"))
+                .body("creationDate", notNullValue())
+                .body("lastUpdateDate", notNullValue())
+        .extract()
+                .as(UserModel.class);
+
+        Message<byte[]> outputMessage = outputDestination.receive(0, USER_EVENT_BINDING_NAME);
+        assertThat(outputMessage).isNotNull();
+        UserEventDto userEventDto = objectMapper.readValue(outputMessage.getPayload(), UserEventDto.class);
+
+        assertThat(userEventDto.getUserId()).isNotNull();
+        assertThat(userEventDto.getUsername()).isEqualTo(userModel.getUserName());
+        assertThat(userEventDto.getEmail()).isEqualTo(userModel.getEmail());
+        assertThat(userEventDto.getFullName()).isEqualTo(userModel.getFullName());
+        assertThat(userEventDto.getUserStatus()).isEqualTo(userModel.getUserStatus().name());
+        assertThat(userEventDto.getUserType()).isEqualTo(userModel.getUserType().name());
+        assertThat(userEventDto.getPhoneNumber()).isEqualTo(userModel.getPhoneNumber());
+        assertThat(userEventDto.getImageUrl()).isEqualTo(userModel.getImageUrl());
+        assertThat(userEventDto.getActionType()).isEqualTo("CREATE");
+
     }
 
     @ParameterizedTest
@@ -86,7 +130,6 @@ public class AuthenticationControllerIT extends BaseContainersIT {
         .then()
                 .statusCode(BAD_REQUEST.value());
     }
-
 
     //quando voltar - continuar olhando exemplo de teste da documentação, deixei o link nas anotações do rest assure
     @ParameterizedTest

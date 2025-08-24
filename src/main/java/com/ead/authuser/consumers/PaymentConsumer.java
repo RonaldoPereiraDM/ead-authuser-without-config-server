@@ -23,7 +23,7 @@ import static com.ead.authuser.enums.UserType.STUDENT;
 import static com.ead.authuser.enums.UserType.USER;
 import static org.springframework.amqp.core.ExchangeTypes.FANOUT;
 
-@Component
+//@Component
 public class PaymentConsumer {
 
     private final Logger logger = LoggerFactory.getLogger(PaymentConsumer.class);
@@ -53,30 +53,30 @@ public class PaymentConsumer {
                             )
                     ))
     public void listentUserEvent(@Payload PaymentEventRecordDto paymentEventRecordDto) {
-        logger.info("[CONSUMER] Received payment user: {}", paymentEventRecordDto.paymentId());
-        UserModel userModel = userService.findbyId(paymentEventRecordDto.userId()).get();
-        RoleModel roleModel = roleService.findByRoleName(ROLE_STUDENT);
-
-        UserType userType = userModel.getUserType();
-        Set<RoleModel> userRoles = userModel.getRoles();
-        switch (PaymentControl.valueOf(paymentEventRecordDto.paymentControl())) {
-            case EFFECTED -> {
-                if (userType.equals(USER)) {
-                    userModel.setUserType(STUDENT);
-                    userRoles.add(roleModel);
-                    userService.updateUserByPaymentEvents(userModel);
-                    logger.info("[CONSUMER] User type {}", STUDENT);
-                }
-            }
-            case REFUSED -> {
-                if (userType.equals(STUDENT)) {
-                    userModel.setUserType(USER);
-                    userRoles.remove(roleModel);
-                    userService.updateUserByPaymentEvents(userModel);
-                    logger.info("[CONSUMER] User type {}", USER);
-                }
-            }
-            case ERROR -> logger.error("Payment with ERROR userId: {}", paymentEventRecordDto.userId());
-        }
+//        logger.info("[CONSUMER] Received payment user: {}", paymentEventRecordDto.paymentId());
+//        UserModel userModel = userService.findbyId(paymentEventRecordDto.userId()).get();
+//        RoleModel roleModel = roleService.findByRoleName(ROLE_STUDENT);
+//
+//        UserType userType = userModel.getUserType();
+//        Set<RoleModel> userRoles = userModel.getRoles();
+//        switch (PaymentControl.valueOf(paymentEventRecordDto.paymentControl())) {
+//            case EFFECTED -> {
+//                if (userType.equals(USER)) {
+//                    userModel.setUserType(STUDENT);
+//                    userRoles.add(roleModel);
+//                    userService.updateUserByPaymentEvents(userModel);
+//                    logger.info("[CONSUMER] User type {}", STUDENT);
+//                }
+//            }
+//            case REFUSED -> {
+//                if (userType.equals(STUDENT)) {
+//                    userModel.setUserType(USER);
+//                    userRoles.remove(roleModel);
+//                    userService.updateUserByPaymentEvents(userModel);
+//                    logger.info("[CONSUMER] User type {}", USER);
+//                }
+//            }
+//            case ERROR -> logger.error("Payment with ERROR userId: {}", paymentEventRecordDto.userId());
+//        }
     }
 }

@@ -1,29 +1,35 @@
 package com.ead.authuser.publisher;
 
 import com.ead.authuser.dto.UserEventDto;
-import com.ead.authuser.service.impl.UserServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.stream.function.StreamBridge;
+import org.springframework.integration.support.MessageBuilder;
+import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
+
+import static com.ead.authuser.publisher.BindingDestination.USER_EVENT_DESTINATION;
+import static com.ead.authuser.publisher.EventRoutingKey.USER_CREATED;
 
 @Component
 public class UserEventPublisher {
 
-    private final RabbitTemplate rabbitTemplate;
     private final Logger logger = LoggerFactory.getLogger(UserEventPublisher.class);
 
-    public UserEventPublisher(RabbitTemplate rabbitTemplate) {
-        this.rabbitTemplate = rabbitTemplate;
+    private final StreamBridge streamBridge;
+
+    public UserEventPublisher(
+            StreamBridge streamBridge
+    ) {
+        this.streamBridge = streamBridge;
     }
 
-    @Value(value = "${ead.broker.exchange.userEvent}")
-    private String exchangeUserEvent;
-
     public void publishUserEvent(UserEventDto userEventDto) {
-        rabbitTemplate.convertAndSend(exchangeUserEvent, "", userEventDto);
-        logger.info("[PUBLISHER]: user {} sended to fanult exchange: {} ", userEventDto.getUsername(), exchangeUserEvent);
+        Message<UserEventDto> message = MessageBuilder.withPayload(userEventDto)
+                .setHeader("routingKey", USER_CREATED.getKey())
+                .build();
+        boolean isSent = streamBridge.send(USER_EVENT_DESTINATION.getBindingName(), message);
+        logger.info("[PUBLISHER] User send to events channel: {}", isSent);
     }
 
 }

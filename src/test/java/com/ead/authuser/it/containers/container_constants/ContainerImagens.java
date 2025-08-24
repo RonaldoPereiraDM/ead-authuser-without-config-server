@@ -1,4 +1,4 @@
-package com.ead.authuser.integration_tests.container_constants;
+package com.ead.authuser.it.containers.container_constants;
 
 public class ContainerImagens {
 

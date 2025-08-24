@@ -1,4 +1,4 @@
-package com.ead.authuser.integration_tests.container_constants;
+package com.ead.authuser.it.containers.container_constants;
 
 public class RabbitMQConstantCommands {
     public static final String[] RABBITMQCTL_LIST_QUEUES = {"rabbitmqctl", "list_queues"};

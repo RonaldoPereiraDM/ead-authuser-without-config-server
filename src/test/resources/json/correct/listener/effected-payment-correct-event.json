@@ -1,0 +1,12 @@
+{
+  "paymentId": "43f2b11c-63c2-4418-a4f1-6f1aeaaf56bc",
+  "paymentControl": "EFFECTED",
+  "paymentRequestDate": "2025-08-23T16:42:11",
+  "paymentCompletionDate": "2025-08-23T16:43:02",
+  "paymentExpirationDate": "2025-08-30T23:59:59",
+  "lastDigitsCreditCard": "4217",
+  "valuePaid": 129.90,
+  "paymentMessage": "Approved payment",
+  "recurrence": false,
+  "userId": "a2d893b2-6662-4e10-b22c-6b6b823c68fb"
+}

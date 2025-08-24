@@ -1,18 +1,16 @@
-package com.ead.authuser.integration_tests.containers;
+package com.ead.authuser.it.containers;
 
 import io.restassured.RestAssured;
+import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -21,27 +19,28 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import io.restassured.module.mockmvc.RestAssuredMockMvc;
+
 import java.time.Duration;
 
 import static com.ead.authuser.TestProfiles.IT;
+import static com.ead.authuser.TestProfiles.LISTENER_IT;
 import static com.ead.authuser.TestTags.FLYWAY_TAG;
-import static com.ead.authuser.integration_tests.container_constants.ContainerImagens.POSTGRESQL_CONTAINER_IMAGE;
-import static com.ead.authuser.integration_tests.container_constants.ContainerImagens.RABBITMQ_CONTAINER_IMAGE;
+import static com.ead.authuser.it.containers.container_constants.ContainerImagens.POSTGRESQL_CONTAINER_IMAGE;
+import static com.ead.authuser.it.containers.container_constants.ContainerImagens.RABBITMQ_CONTAINER_IMAGE;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
-@ActiveProfiles(IT)
+@ActiveProfiles(LISTENER_IT)
 @DisplayName("Containers")
 @Tag(FLYWAY_TAG)
-public abstract class BaseContainersIT {
+public abstract class BaseRabbitMqContainersIT {
 
     @Autowired
     WebApplicationContext context;
 
     @Container
     static PostgreSQLContainer<?> postgresContainer = new PostgreSQLContainer<>(POSTGRESQL_CONTAINER_IMAGE)
-            .withDatabaseName("consumer-db")
+            .withDatabaseName("ead-authuser-v2")
             .withUsername("ronaldo")
             .withPassword("ronaldo")
             .withInitScript("init.sql") // Busca automaticamente em src/test/resources/
@@ -70,7 +69,12 @@ public abstract class BaseContainersIT {
         registry.add("spring.rabbitmq.username", rabbitMQContainer::getAdminUsername);
         registry.add("spring.rabbitmq.password", rabbitMQContainer::getAdminPassword);
         registry.add("spring.rabbitmq.port", rabbitMQContainer::getFirstMappedPort);
+        registry.add("spring.cloud.stream.defaultBinder", () -> "rabbit");
+        registry.add("spring.rabbitmq.addresses", rabbitMQContainer::getAmqpUrl);
     }
+
+    @Autowired
+    protected RabbitTemplate rabbitTemplate;
 
     @LocalServerPort
     private int port;
@@ -85,7 +89,7 @@ public abstract class BaseContainersIT {
         flyway.migrate();
 
         RestAssuredMockMvc.webAppContextSetup(context);
-
+        rabbitTemplate.setMessageConverter(new Jackson2JsonMessageConverter());
     }
 
 }

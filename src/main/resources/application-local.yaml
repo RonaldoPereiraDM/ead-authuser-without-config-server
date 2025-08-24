@@ -32,6 +32,30 @@ spring:
       port: 5672
       username: guest
       password: guest
+  cloud:
+    function:
+      definition: paymentEventListener
+    stream:
+      bindings:
+        userEvent-out-0:
+          destination: ead.user.event
+          content-type: application/json
+        paymentEvent-in-0:
+          destination: ead.payment.event
+          group: ead.payment.ms.authuser
+          content-type: application/json
+      rabbit:
+        bindings:
+          paymentEventListener-in-0:
+            consumer:
+              # Topic Exchange config
+              exchangeType: topic
+              bindingRoutingKey: ead.payment.created
+              # Queue config
+              queueNameGroupOnly: true
+              routingKeyExpression: "headers['routingKey']"
+              declareExchange: true
+              exchange-durable: true
   flyway:
     #Essa propriedade serve para ativarmos o Flyway
     enabled: true
@@ -65,13 +89,14 @@ ead:
   api:
     url:
       course: 'http://ead-course-service/ead-course'
-  broker:
-    exchange:
-      userEvent: ead.userevent
-      paymentEvent: ead.paymentevent
-    queue:
-      paymentEventQueue:
-        name: ead.paymentevent.ms.authuser
+
+#  broker:
+#    exchange:
+#      userEvent: ead.userevent
+#      paymentEvent: ead.paymentevent
+#    queue:
+#      paymentEventQueue:
+#        name: ead.paymentevent.ms.authuser
   ## Configurações de autenticação
   auth:
     jwtSecret: UTlZv+G8SZ2CV3oL9Kf3mmqeg00BnCos/LlJ9coXxNbqIiQZq/G2n4Yc9mvBBdasDGzUGXdeRDeqCNW7ze48CQEu4HRceZl7czmheAsnreE=
@@ -107,6 +132,7 @@ logging:
     org.hibernate: INFO
     org.flywaydb: INFO
     org.postgresql: INFO
+    org.springframework.cloud.function: INFO
   pattern:
     file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%t] %c{1} : %m%n"
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%t] %c{1} : %m%n"
