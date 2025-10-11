@@ -22,6 +22,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+import static com.ead.authuser.enums.RoleType.ROLE_STUDENT;
+import static com.ead.authuser.enums.RoleType.ROLE_USER;
 import static com.ead.authuser.enums.UserType.STUDENT;
 import static com.ead.authuser.enums.UserType.USER;
 import static com.ead.authuser.it.listener.Exchanges.PAYMENT_EVENT_EXCHANGE;
@@ -52,10 +54,10 @@ public class PaymentEventListenerIT extends BaseRabbitMqContainersIT {
     */
 
     @Test
-    @DisplayName("Should receive a Effected payment and upgrade 'USER' status client to 'STUDENT' ")
+    @DisplayName("Should receive a Effected payment, upgrade 'USER' status client to 'STUDENT' ")
     public void shouldUpdateClientProfileToStudent() throws JsonProcessingException {
 
-        RoleModel studentRole = roleRepository.findByRoleName(RoleType.ROLE_STUDENT).orElseThrow();
+        RoleModel studentRole = roleRepository.findByRoleName(ROLE_STUDENT).orElseThrow();
 
         //given
         String jsonPayload = getContentFromResource("/json/correct/listener/effected-payment-correct-event.json");
@@ -84,8 +86,8 @@ public class PaymentEventListenerIT extends BaseRabbitMqContainersIT {
     @Test
     @DisplayName("Should receive a Effected payment and upgrade 'STUDENT' status client to 'USER' ")
     public void shouldUpdateClientProfileToUser() throws JsonProcessingException {
-        RoleModel userRole = roleRepository.findByRoleName(RoleType.ROLE_USER).orElseThrow();
-        RoleModel studentRole = roleRepository.findByRoleName(RoleType.ROLE_STUDENT).orElseThrow();
+        RoleModel userRole = roleRepository.findByRoleName(ROLE_USER).orElseThrow();
+        RoleModel studentRole = roleRepository.findByRoleName(ROLE_STUDENT).orElseThrow();
         //given
         String jsonPayload = getContentFromResource("/json/correct/listener/refused-payment-correct-event.json");
         PaymentEventRecordDto paymentEventRecordDto = objectMapper.readValue(jsonPayload, PaymentEventRecordDto.class);
@@ -111,8 +113,8 @@ public class PaymentEventListenerIT extends BaseRabbitMqContainersIT {
     @Test
     @DisplayName("Should receive an 'ERROR' payment and not change UserType from 'STUDENT' to 'USER' and not remove userRole 'ROLE_STUDENT'")
     void shouldNotChangeActualUserTypeAndUserRoleOnError() throws JsonProcessingException {
-        RoleModel userRole = roleRepository.findByRoleName(RoleType.ROLE_USER).orElseThrow();
-        RoleModel studentRole = roleRepository.findByRoleName(RoleType.ROLE_STUDENT).orElseThrow();
+        RoleModel userRole = roleRepository.findByRoleName(ROLE_USER).orElseThrow();
+        RoleModel studentRole = roleRepository.findByRoleName(ROLE_STUDENT).orElseThrow();
         List<String> afterRolesAfter = Stream.of(userRole, studentRole).map(r -> r.getRoleName().name()).toList();
 
         //given
