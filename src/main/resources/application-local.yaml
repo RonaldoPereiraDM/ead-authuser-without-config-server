@@ -32,30 +32,6 @@ spring:
       port: 5672
       username: guest
       password: guest
-  cloud:
-    function:
-      definition: paymentEventListener
-    stream:
-      bindings:
-        userEvent-out-0:
-          destination: ead.user.event
-          content-type: application/json
-        paymentEvent-in-0:
-          destination: ead.payment.event
-          group: ead.payment.ms.authuser
-          content-type: application/json
-      rabbit:
-        bindings:
-          paymentEventListener-in-0:
-            consumer:
-              # Topic Exchange config
-              exchangeType: topic
-              bindingRoutingKey: ead.payment.created
-              # Queue config
-              queueNameGroupOnly: true
-              routingKeyExpression: "headers['routingKey']"
-              declareExchange: true
-              exchange-durable: true
   flyway:
     #Essa propriedade serve para ativarmos o Flyway
     enabled: true
@@ -85,11 +61,46 @@ spring:
       CREATE SCHEMA IF NOT EXISTS "ead-authuser-v2";
       ALTER DATABASE "ead-authuser-v2" SET search_path TO "ead-authuser-v2";
 
+  cloud:
+    stream:
+      function:
+        definition: userCreatedSupplier;paymentCreatedSupplier
+      bindings:
+        userCreatedSupplier-out-0:
+          destination: ead.userevent
+#          group: ead.userevent.group
+        paymentCreatedSupplier-out-0:
+          destination: ead.paymentevent
+#          group: ead.paymentevent.group
+      rabbit:
+        bindings:
+          userCreatedSupplier-out-0:
+            producer:
+              exchange-type: fanout
+              exchange-durable: true
+              exchange-auto-delete: false
+              declare-exchange: true
+              routing-key-expression: "''"  # Fanout ignora routing key
+
+          paymentCreatedSupplier-out-0:
+            producer:
+              exchange-type: fanout
+              routing-key-expression: "''"
+              declare-exchange: true
+      binders:
+        rabbit:
+          type: rabbit
+          environment:
+            spring:
+              rabbitmq:
+                host: localhost
+                port: 5672
+                username: guest
+                password: guest
 ead:
   api:
     url:
       course: 'http://ead-course-service/ead-course'
-
 #  broker:
 #    exchange:
 #      userEvent: ead.userevent
@@ -97,6 +108,7 @@ ead:
 #    queue:
 #      paymentEventQueue:
 #        name: ead.paymentevent.ms.authuser
+
   ## Configurações de autenticação
   auth:
     jwtSecret: UTlZv+G8SZ2CV3oL9Kf3mmqeg00BnCos/LlJ9coXxNbqIiQZq/G2n4Yc9mvBBdasDGzUGXdeRDeqCNW7ze48CQEu4HRceZl7czmheAsnreE=
@@ -132,7 +144,8 @@ logging:
     org.hibernate: INFO
     org.flywaydb: INFO
     org.postgresql: INFO
-    org.springframework.cloud.function: INFO
+    org.springframework.cloud.stream: DEBUG
+    org.springframework.integration: DEBUG
   pattern:
     file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%t] %c{1} : %m%n"
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%t] %c{1} : %m%n"
