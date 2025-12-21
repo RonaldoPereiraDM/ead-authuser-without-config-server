@@ -144,8 +144,10 @@ logging:
     org.hibernate: INFO
     org.flywaydb: INFO
     org.postgresql: INFO
-    org.springframework.cloud.stream: DEBUG
+    org.springframework.cloud.stream.binder: WARN
+    org.springframework.cloud.stream: INFO
     org.springframework.integration: DEBUG
+    org.springframework.boot.autoconfigure: WARN
   pattern:
     file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%t] %c{1} : %m%n"
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%t] %c{1} : %m%n"
