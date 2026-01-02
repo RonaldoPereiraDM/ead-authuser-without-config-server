@@ -396,7 +396,6 @@ public class UserController {
 
         logger.debug("DELETE deleteUser userId received {} ", userId);
         userService.delete(userService.findbyId(userId).get());
-
         return status(OK).body(new DeleteUserResponseDTO("User deleted successfully."));
     }
 
