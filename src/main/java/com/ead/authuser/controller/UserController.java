@@ -3,6 +3,7 @@ package com.ead.authuser.controller;
 import com.ead.authuser.configs.security.AuthenticationCurrentUserService;
 import com.ead.authuser.dto.ResponsePageUserDto;
 import com.ead.authuser.dto.UserRecordDto;
+import com.ead.authuser.dto.response.DeleteUserResponseDTO;
 import com.ead.authuser.exception.ErrorRecordResponse;
 import com.ead.authuser.models.UserModel;
 import com.ead.authuser.service.UserService;
@@ -310,7 +311,7 @@ public class UserController {
                     responseCode = "200",
                     description = "Usuário removido com sucesso.",
                     content = @Content(
-                            mediaType = "User deleted successfully."
+                            schema = @Schema(implementation = DeleteUserResponseDTO.class)
                     )
             ),
             @ApiResponse(
@@ -386,7 +387,7 @@ public class UserController {
     })
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @DeleteMapping("/{userId}")
-    public ResponseEntity<Object> deleteUser(@PathVariable("userId") UUID userId) {
+    public ResponseEntity<DeleteUserResponseDTO> deleteUser(@PathVariable("userId") UUID userId) {
         UUID currentUserId = authenticationCurrentUserService.getCurrentUser().getUserId();
         boolean isAdmin = authenticationCurrentUserService.getCurrentUser().getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
         if(!userId.equals(currentUserId) || !isAdmin) {
@@ -395,7 +396,8 @@ public class UserController {
 
         logger.debug("DELETE deleteUser userId received {} ", userId);
         userService.delete(userService.findbyId(userId).get());
-        return status(OK).body("User deleted successfully.");
+
+        return status(OK).body(new DeleteUserResponseDTO("User deleted successfully."));
     }
 
     @Operation(
