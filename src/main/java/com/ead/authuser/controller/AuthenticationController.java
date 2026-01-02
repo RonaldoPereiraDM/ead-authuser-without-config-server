@@ -186,6 +186,7 @@ public class AuthenticationController {
     })
     @PostMapping("/login")
     public ResponseEntity<JwtRecordDto> authenticateUser(@RequestBody @Valid LoginRecordDto loginRecordDto) {
+        logger.info("init POST /auth/login");
         UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(
                 loginRecordDto.username(),
                 loginRecordDto.password()
@@ -194,8 +195,9 @@ public class AuthenticationController {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         String jwt = jwtProvider.generateJwt(authentication);
         JwtRecordDto jsonWebToken = new JwtRecordDto(jwt);
-
-        return status(CREATED).body(jsonWebToken);
+        ResponseEntity<JwtRecordDto> response = status(CREATED).body(jsonWebToken);
+        logger.info("end POST /auth/login");
+        return response;
     }
 
     @Operation(
