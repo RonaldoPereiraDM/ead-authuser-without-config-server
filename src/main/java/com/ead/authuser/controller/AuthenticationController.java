@@ -60,7 +60,7 @@ public class AuthenticationController {
     )
     @ApiResponses({
             @ApiResponse(
-                    responseCode = "200",
+                    responseCode = "201",
                     description = "Retorna os dados de um novo usuário salvo",
                     content = @Content(
                             schema = @Schema(implementation = UserRecordDto.class)
@@ -136,12 +136,13 @@ public class AuthenticationController {
             Errors errors
     ) {
         userValidator.validate(userRecordDto, errors);
-        logger.debug("POST registerUser userRecordDto received {} ", userRecordDto);
+        logger.debug("Init - Post /signup - {} ", userRecordDto);
         if (errors.hasErrors()) {
             return status(BAD_REQUEST).body(errors.getAllErrors());
         }
 
-        return status(OK).body(userService.registerUser(userRecordDto));
+        logger.debug("end - Post /signup - {} ", userRecordDto);
+        return status(CREATED).body(userService.registerUser(userRecordDto));
     }
 
     @Operation(
