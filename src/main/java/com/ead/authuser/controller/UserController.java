@@ -388,15 +388,22 @@ public class UserController {
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @DeleteMapping("/{userId}")
     public ResponseEntity<DeleteUserResponseDTO> deleteUser(@PathVariable("userId") UUID userId) {
+        logger.info("init deleteUser {}", userId);
         UUID currentUserId = authenticationCurrentUserService.getCurrentUser().getUserId();
-        boolean isAdmin = authenticationCurrentUserService.getCurrentUser().getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
-        if(!userId.equals(currentUserId) || !isAdmin) {
+        boolean requestUserIdIsNotTheSameTheCurrentUserID = !userId.equals(currentUserId);
+        SimpleGrantedAuthority roleAdmin = new SimpleGrantedAuthority("ROLE_ADMIN");
+        SimpleGrantedAuthority roleUser = new SimpleGrantedAuthority("ROLE_USER");
+        boolean isNotAdminOrUser = authenticationCurrentUserService.getCurrentUser().getAuthorities()
+                .stream()
+                .noneMatch(auth -> auth.equals(roleAdmin) || auth.equals(roleUser));
+        if(requestUserIdIsNotTheSameTheCurrentUserID || isNotAdminOrUser) {
             throw new AccessDeniedException("Forbidden");
         }
 
-        logger.debug("DELETE deleteUser userId received {} ", userId);
         userService.delete(userService.findbyId(userId).get());
-        return status(OK).body(new DeleteUserResponseDTO("User deleted successfully."));
+        DeleteUserResponseDTO deleteUserResponseDTO = new DeleteUserResponseDTO("User deleted successfully.");
+        logger.info("end deleteUser");
+        return status(OK).body(deleteUserResponseDTO);
     }
 
     @Operation(
