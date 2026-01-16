@@ -390,13 +390,17 @@ public class UserController {
     public ResponseEntity<DeleteUserResponseDTO> deleteUser(@PathVariable("userId") UUID userId) {
         logger.info("init deleteUser {}", userId);
         UUID currentUserId = authenticationCurrentUserService.getCurrentUser().getUserId();
-        boolean requestUserIdIsNotTheSameTheCurrentUserID = !userId.equals(currentUserId);
+        boolean pathRequestUserIdIsNotTheSameTheCurrentUserID = !userId.equals(currentUserId);
         SimpleGrantedAuthority roleAdmin = new SimpleGrantedAuthority("ROLE_ADMIN");
         SimpleGrantedAuthority roleUser = new SimpleGrantedAuthority("ROLE_USER");
         boolean isNotAdminOrUser = authenticationCurrentUserService.getCurrentUser().getAuthorities()
                 .stream()
                 .noneMatch(auth -> auth.equals(roleAdmin) || auth.equals(roleUser));
-        if(requestUserIdIsNotTheSameTheCurrentUserID || isNotAdminOrUser) {
+        boolean isUser = authenticationCurrentUserService.getCurrentUser().getAuthorities()
+                .stream()
+                .anyMatch(auth -> auth.equals(roleUser));
+        if(pathRequestUserIdIsNotTheSameTheCurrentUserID && isUser || isNotAdminOrUser) {
+            logger.info("init deleteUser {}", userId);
             throw new AccessDeniedException("Forbidden");
         }
 

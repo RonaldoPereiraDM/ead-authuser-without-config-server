@@ -3,7 +3,7 @@ CREATE TABLE tb_users
     user_id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
     creation_date TIMESTAMP NOT NULL,
     email CHARACTER VARYING(50) NOT NULL UNIQUE,
-    full_name CHARACTER VARYING(150) NOT NULL UNIQUE,
+    full_name CHARACTER VARYING(150) NOT NULL,
     image_url CHARACTER VARYING(255),
     last_update_date TIMESTAMP NOT NULL,
     password CHARACTER VARYING(255) NOT NULL UNIQUE,
