@@ -1,6 +1,5 @@
 package com.ead.authuser.exception;
 
-import com.ead.authuser.controller.AuthenticationController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -17,9 +16,9 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.ResponseEntity.status;
 
 @ControllerAdvice
-public class GloblalExceptionHandler {
+public class GlobalExceptionHandler {
 
-    private Logger logger = LoggerFactory.getLogger(GloblalExceptionHandler.class);
+    private final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ErrorRecordResponse> handlerNotFoundException(NotFoundException ex){
