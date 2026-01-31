@@ -16,7 +16,7 @@ public record UserRecordDto(
         @NotBlank(groups = UserView.RegistrationPost.class, message = "Username is mandatory")
         @Size(min = 4, max = 50, message = "Size must be between 4 and 50")
         @JsonView(UserView.RegistrationPost.class)
-        String username,
+        String userName,
 
         @Schema(
                 description = "Email do usuário",
@@ -31,13 +31,13 @@ public record UserRecordDto(
                 description = "Senha do usuário",
                 example = "ron@1994_"
         )
-        @NotBlank(groups = {UserView.RegistrationPost.class, UserView.PasswordPut.class}, message = "Passowrd is mandatory")
-        @Size(groups = {UserView.RegistrationPost.class, UserView.PasswordPut.class}, min = 4, max = 20, message = "Password must be between 4 and 50")
+        @NotBlank(groups = {UserView.RegistrationPost.class, UserView.PasswordPut.class}, message = "Password is mandatory")
+        @Size(groups = {UserView.RegistrationPost.class, UserView.PasswordPut.class}, min = 4, max = 20, message = "Password must be between 4 and 20")
         @PasswordConstraint(groups = {UserView.RegistrationPost.class, UserView.PasswordPut.class})
         @JsonView({UserView.RegistrationPost.class, UserView.PasswordPut.class})
         String password,
 
-        @NotBlank(groups = UserView.PasswordPut.class, message = "Old Passowrd is mandatory")
+        @NotBlank(groups = UserView.PasswordPut.class, message = "Old Password is mandatory")
         @Size(groups = UserView.PasswordPut.class, min = 4, max = 20, message = "Password must be between 4 and 50")
         @PasswordConstraint(groups = UserView.PasswordPut.class)
         @JsonView(UserView.PasswordPut.class)
@@ -47,7 +47,7 @@ public record UserRecordDto(
                 description = "Nome completo de usuário",
                 example = "Ronaldo Pereira de Melo"
         )
-        @NotBlank(groups = {UserView.RegistrationPost.class, UserView.UserPut.class}, message = "Fullname is mandatory")
+        @NotBlank(groups = {UserView.RegistrationPost.class, UserView.UserPut.class}, message = "FullName is mandatory")
         @JsonView({UserView.RegistrationPost.class, UserView.UserPut.class})
         String fullName,
 

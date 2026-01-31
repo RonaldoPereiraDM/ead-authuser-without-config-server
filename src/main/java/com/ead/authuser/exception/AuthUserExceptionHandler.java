@@ -38,38 +38,9 @@ public class AuthUserExceptionHandler extends ResponseEntityExceptionHandler {
         return status(NOT_FOUND).body(errorResponse);
     }
 
-//    @ExceptionHandler(MethodArgumentNotValidException.class)
-//    public ResponseEntity<ErrorRecordResponse> handlerMethodArgumentNotValidException(MethodArgumentNotValidException ex){
-//        Map<String,String> errors = new HashMap<>();
-//        logger.error("MethodArgumentNotValidException message: {}", ex.getMessage());
-//
-//        ex.getBindingResult().getAllErrors().forEach(error ->{
-//            String fieldName = ((FieldError) error).getField();
-//            String errorMessage = error.getDefaultMessage();
-//            errors.put(fieldName, errorMessage);
-//        });
-//
-//        var errorResponse = new ErrorRecordResponse(
-//                BAD_REQUEST.value(),
-//                "Error: Validation failed",
-//                errors
-//        );
-//        return status(BAD_REQUEST).body(errorResponse);
-//    }
-
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         logger.warn("Init handleMethodArgumentNotValid");
-
-        //getObjectName retorna nome do dto
-        //getRejectedValue() mostra o valor inválido do campo
-        ex.getBindingResult().getAllErrors().forEach(e -> {
-            System.out.println("-----");
-            System.out.println("Fields: " + ((FieldError) e).getField());
-            System.out.println("fieldMessageError: " + e.getDefaultMessage());
-            System.out.println("RejectedValue: " + ((FieldError) e).getRejectedValue());
-            System.out.println("-----");
-        });
 
         List<ErrorDetail> errors = ex.getBindingResult().getAllErrors().stream()
                 .map(e -> {
