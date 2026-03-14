@@ -54,8 +54,8 @@ public class AuthenticationController {
     }
 
     @Operation(
-            summary = "Salvar dados de um novo usuário",
-            description = "End point responsável por salva dados de um novo usuário",
+            summary = "Save data user",
+            description = "This end point is responsible to save data a new user",
             tags = {"AuthenticationController"}
     )
     @ApiResponses({

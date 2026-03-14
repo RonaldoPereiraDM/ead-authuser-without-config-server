@@ -10,19 +10,25 @@ import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Schema(
-        description = "Resposta de erro padronizada da API",
+        description = "Standardized API error response",
         type = "object"
 )
 @ArraySchema(
         schema = @Schema(implementation = ErrorRecordResponse.class)
 )
 public record ErrorRecordResponse(
-        @Schema(description = "Código numérico do erro", example = "400")
+        @Schema(
+                description = "Numeric HTTP status code indicating the type of error",
+                example = "400"
+        )
         int errorCode,
-        @Schema(description = "Mensagem descritiva do erro", example = "Dados inválidos")
+        @Schema(
+                description = "Human-readable error message describing what went wrong",
+                example = "Invalid data provided"
+        )
         String errorMessage,
         @Schema(
-                description = "Detalhes específicos dos erros de validação",
+                description = "Map of field-level validation errors. Keys represent field names and values contain specific error messages for each field",
                 example = """
            {
              "email": "Email inválido",
@@ -30,5 +36,5 @@ public record ErrorRecordResponse(
            }
            """
         )
-        Map<String, String>errosDetails
+        Map<String, String> errosDetails
 ) { }

@@ -21294,3 +21294,70 @@ spring.integration.endpoints.defaultTimeout=30000
 2026-03-13 23:53:10.315  INFO [SpringApplicationShutdownHook] LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
 2026-03-13 23:53:10.316  INFO [SpringApplicationShutdownHook] HikariDataSource : HikariPool-1 - Shutdown initiated...
 2026-03-13 23:53:10.319  INFO [SpringApplicationShutdownHook] HikariDataSource : HikariPool-1 - Shutdown completed.
+2026-03-14 13:09:15.105  INFO [main] AuthuserApplication : Starting AuthuserApplication using Java 21.0.4 with PID 29225 (/home/ronaldo/Documentos/codigos/projeto-decoder-2-0/microserviços sem config server/ead/authuser/target/classes started by ronaldo in /home/ronaldo/Documentos/codigos/projeto-decoder-2-0/microserviços sem config server/ead/authuser)
+2026-03-14 13:09:15.109  INFO [main] AuthuserApplication : The following 1 profile is active: "local"
+2026-03-14 13:09:16.286  INFO [main] RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-14 13:09:16.378  INFO [main] RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 87 ms. Found 2 JPA repository interfaces.
+2026-03-14 13:09:16.464 DEBUG [main] DefaultConfiguringBeanFactoryPostProcessor : SpEL function '#xpath' isn't registered: there is no spring-integration-xml.jar on the classpath.
+2026-03-14 13:09:16.469  INFO [main] DefaultConfiguringBeanFactoryPostProcessor : No bean named 'errorChannel' has been explicitly defined. Therefore, a default PublishSubscribeChannel will be created.
+2026-03-14 13:09:16.475  INFO [main] DefaultConfiguringBeanFactoryPostProcessor : No bean named 'integrationHeaderChannelRegistry' has been explicitly defined. Therefore, a default DefaultHeaderChannelRegistry will be created.
+2026-03-14 13:09:16.604  INFO [main] GenericScope : BeanFactory id=9721f44c-72c3-374c-88c9-3e10ef42e372
+2026-03-14 13:09:17.177  INFO [main] TomcatWebServer : Tomcat initialized with port 8087 (http)
+2026-03-14 13:09:17.188  INFO [main] StandardService : Starting service [Tomcat]
+2026-03-14 13:09:17.188  INFO [main] StandardEngine : Starting Servlet engine: [Apache Tomcat/10.1.28]
+2026-03-14 13:09:17.224  INFO [main] [/ead-authuser] : Initializing Spring embedded WebApplicationContext
+2026-03-14 13:09:17.225  INFO [main] ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1939 ms
+2026-03-14 13:09:17.729  INFO [main] FlywayExecutor : Database: jdbc:postgresql://localhost:5434/ead-authuser-v2 (PostgreSQL 13.1)
+2026-03-14 13:09:17.753  INFO [main] JdbcTableSchemaHistory : Schema history table "ead-authuser-v2"."flyway_schema_history" does not exist yet
+2026-03-14 13:09:17.755  INFO [main] DbValidate : Successfully validated 3 migrations (execution time 00:00.010s)
+2026-03-14 13:09:17.765  INFO [main] JdbcTableSchemaHistory : Creating Schema History table "ead-authuser-v2"."flyway_schema_history" ...
+2026-03-14 13:09:17.803  WARN [main] DefaultSqlScriptExecutor : DB: schema "ead-authuser-v2" already exists, skipping (SQL State: 42P06 - Error Code: 0)
+2026-03-14 13:09:17.814  INFO [main] DbMigrate : Current version of schema "ead-authuser-v2": << Empty Schema >>
+2026-03-14 13:09:17.819  INFO [main] DbMigrate : Migrating schema "ead-authuser-v2" to version "1 - create table tb users"
+2026-03-14 13:09:17.869  INFO [main] DbMigrate : Migrating schema "ead-authuser-v2" to version "2 - create tb roles"
+2026-03-14 13:09:17.886  INFO [main] DbMigrate : Migrating schema "ead-authuser-v2" to version "3 - create tb users roles"
+2026-03-14 13:09:17.897  INFO [main] DbMigrate : Successfully applied 3 migrations to schema "ead-authuser-v2", now at version v3 (execution time 00:00.049s)
+2026-03-14 13:09:17.903  WARN [main] DefaultSqlScriptExecutor : DB: schema "ead-authuser-v2" already exists, skipping (SQL State: 42P06 - Error Code: 0)
+2026-03-14 13:09:17.917  INFO [main] SqlScriptCallbackFactory : Executing SQL callback: afterMigrate - 
+2026-03-14 13:09:18.000  INFO [main] HikariDataSource : HikariPool-1 - Starting...
+2026-03-14 13:09:18.013  INFO [main] HikariPool : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@21262bde
+2026-03-14 13:09:18.014  INFO [main] HikariDataSource : HikariPool-1 - Start completed.
+2026-03-14 13:09:18.042  INFO [main] LogHelper : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-14 13:09:18.078  INFO [main] Version : HHH000412: Hibernate ORM core version 6.5.2.Final
+2026-03-14 13:09:18.100  INFO [main] RegionFactoryInitiator : HHH000026: Second-level cache disabled
+2026-03-14 13:09:18.287  INFO [main] SpringPersistenceUnitInfo : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-14 13:09:18.949  INFO [main] JtaPlatformInitiator : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-14 13:09:18.951  INFO [main] LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-14 13:09:19.967  INFO [main] InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name userDetailsServiceImpl
+2026-03-14 13:09:20.134  WARN [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-14 13:09:20.794  INFO [main] EndpointLinksResolver : Exposing 5 endpoints beneath base path '/actuator'
+2026-03-14 13:09:21.644  INFO [main] DirectWithAttributesChannel : Channel 'ead-authuser-service.paymentEventListener-in-0' has 1 subscriber(s).
+2026-03-14 13:09:22.255 DEBUG [main] GlobalChannelInterceptorProcessor : No global channel interceptors.
+2026-03-14 13:09:22.259  INFO [main] EventDrivenConsumer : Adding {logging-channel-adapter:_org.springframework.integration.errorLogger} as a subscriber to the 'errorChannel' channel
+2026-03-14 13:09:22.259  INFO [main] PublishSubscribeChannel : Channel 'ead-authuser-service.errorChannel' has 1 subscriber(s).
+2026-03-14 13:09:22.259  INFO [main] EventDrivenConsumer : started bean '_org.springframework.integration.errorLogger'
+2026-03-14 13:09:22.298  INFO [main] TomcatWebServer : Tomcat started on port 8087 (http) with context path '/ead-authuser'
+2026-03-14 13:09:22.808  INFO [main] CachingConnectionFactory : Attempting to connect to: [localhost:5672]
+2026-03-14 13:09:22.844  INFO [main] CachingConnectionFactory : Created new connection: rabbitConnectionFactory#43133d7a:0/SimpleConnection@1ca5b7c7 [delegate=amqp://guest@127.0.0.1:5672/, localPort=50564]
+2026-03-14 13:09:22.893  INFO [main] AmqpInboundChannelAdapter : started bean 'inbound.paymentEventListener-in-0.anonymous.Ya_P651aQlu_f8qOXX9BNw'
+2026-03-14 13:09:22.910 DEBUG [main] IntegrationConfigurationReport : 
+Spring Integration global properties:
+
+spring.integration.channels.autoCreate=true
+spring.integration.channels.error.requireSubscribers=true
+spring.integration.taskScheduler.poolSize=10
+spring.integration.readOnly.headers=
+spring.integration.channels.maxUnicastSubscribers=2147483647
+spring.integration.endpoints.noAutoStartup=
+spring.integration.channels.error.ignoreFailures=true
+spring.integration.messagingTemplate.throwExceptionOnLateReply=false
+spring.integration.channels.maxBroadcastSubscribers=2147483647
+spring.integration.endpoints.defaultTimeout=30000
+
+2026-03-14 13:09:22.911  INFO [main] AuthuserApplication : Started AuthuserApplication in 8.197 seconds (process running for 8.82)
+2026-03-14 13:09:22.916  INFO [main] LogFunctions : [LOG FUNCTIONS] Available functions: [paymentEventListener, streamBridge, functionRouter] 
+2026-03-14 13:09:26.488  INFO [http-nio-8087-exec-1] [/ead-authuser] : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-03-14 13:09:26.488  INFO [http-nio-8087-exec-1] DispatcherServlet : Initializing Servlet 'dispatcherServlet'
+2026-03-14 13:09:26.490  INFO [http-nio-8087-exec-1] DispatcherServlet : Completed initialization in 2 ms
+2026-03-14 13:09:26.568 DEBUG [http-nio-8087-exec-1] GlobalChannelInterceptorProcessor : Applying global interceptors on channel 'rabbit-922108300.paymentEventListener-in-0.errors'
+2026-03-14 13:35:54.197  INFO [http-nio-8087-exec-7] AbstractOpenApiResource : Init duration for springdoc-openapi is: 379 ms
