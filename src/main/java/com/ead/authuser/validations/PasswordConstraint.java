@@ -15,7 +15,7 @@ public @interface PasswordConstraint {
                 Invalid password! Password must contain at least one digit [0-9],
                 at least one lowercase Latin character [a-z], at least one uppercase
                 Latin character [A-Z], at least one special character like !@#&()-:;',?/*~$^+=<>,
-                a length of at least 6 characters and a maximum of 20 characters
+                a length of at least 4 characters and a maximum of 20 characters
                 """;
 
     Class<?> [] groups() default {};

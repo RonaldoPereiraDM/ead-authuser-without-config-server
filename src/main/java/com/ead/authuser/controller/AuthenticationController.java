@@ -132,14 +132,11 @@ public class AuthenticationController {
             @RequestBody
             @Validated(UserRecordDto.UserView.RegistrationPost.class)
             @JsonView(UserRecordDto.UserView.RegistrationPost.class)
-            UserRecordDto userRecordDto,
-            Errors errors
+            UserRecordDto userRecordDto
     ) {
-        userValidator.validate(userRecordDto, errors);
+        //userValidator.validate(userRecordDto, errors);
         logger.debug("Init - Post /signup - {} ", userRecordDto);
-        if (errors.hasErrors()) {
-            return status(BAD_REQUEST).body(errors.getAllErrors());
-        }
+
 
         logger.debug("end - Post /signup - {} ", userRecordDto);
         return status(CREATED).body(userService.registerUser(userRecordDto));

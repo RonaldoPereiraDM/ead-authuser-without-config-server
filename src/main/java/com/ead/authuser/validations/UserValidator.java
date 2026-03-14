@@ -42,9 +42,9 @@ public class UserValidator implements Validator {
     }
 
     private void validateUserName(UserRecordDto userRecordDto, Errors errors) {
-        if(userService.existsByUserName(userRecordDto.username())){
+        if(userService.existsByUserName(userRecordDto.userName())){
             errors.rejectValue("username", "usernameConflict", "Error: Username is Already Taken!");
-            logger.error("Error validation username: {}", userRecordDto.username());
+            logger.error("Error validation username: {}", userRecordDto.userName());
         }
     }
 
