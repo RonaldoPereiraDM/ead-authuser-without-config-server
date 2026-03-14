@@ -6,7 +6,7 @@
   "paymentExpirationDate": "2025-08-30T23:59:59",
   "lastDigitsCreditCard": "4217",
   "valuePaid": 129.90,
-  "paymentMessage": "Approved payment",
+  "paymentMessage": "Refused payment",
   "recurrence": false,
   "userId": "ebfcacee-e01a-4971-bea4-994b1d45136c"
 }

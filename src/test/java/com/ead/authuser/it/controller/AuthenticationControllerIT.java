@@ -88,7 +88,7 @@ public class AuthenticationControllerIT extends BaseContainersIT {
         .when()
                 .post("/auth/signup")
         .then()
-                .statusCode(OK.value())
+                .statusCode(CREATED.value())
                 .body("userId", notNullValue())
                 .body("userName", equalTo("ronaldomelo"))
                 .body("email", equalTo("ronaldo@pereiramelo.com"))

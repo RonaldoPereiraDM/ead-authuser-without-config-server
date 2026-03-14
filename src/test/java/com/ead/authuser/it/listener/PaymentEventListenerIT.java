@@ -100,8 +100,9 @@ public class PaymentEventListenerIT extends BaseRabbitMqContainersIT {
                 paymentEventRecordDto
         );
 
+        //não atualizar o usuário de Student para User
         //then
-        await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
             Optional<UserModel> userOptional = userRepository.findById(userId);
             UserModel user = userOptional.orElseThrow();
             assertThat(user.getUserType(), is(equalTo(USER)));
