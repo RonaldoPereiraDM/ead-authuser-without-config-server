@@ -4,7 +4,7 @@ import com.ead.authuser.configs.security.AuthenticationCurrentUserService;
 import com.ead.authuser.dto.ResponsePageUserDto;
 import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.dto.response.DeleteUserResponseDTO;
-import com.ead.authuser.exception.ErrorRecordResponse;
+import com.ead.authuser.exception.dto.ApiErrorResponse;
 import com.ead.authuser.models.UserModel;
 import com.ead.authuser.service.UserService;
 import com.ead.authuser.specification.SpecificationTemplate;
@@ -64,47 +64,88 @@ public class UserController {
     }
 
     @Operation(
-            summary = "Buscar todos os usuários.",
-            description = """
-                    End point responsável buscar todos os dados de usuário.
-                    Há opções de refino das buscas com base em filtros (não obrigatórios): userType, userStatus, email, userName, fullName, sort e courseId.
-                    Esta API suporta paginação.
-                    """
+            summary = "Retrieve all users with pagination",
+            description = "Fetches a paginated list of all users in the system with optional filtering and sorting. " +
+                    "Supports filtering by userType, userStatus, email, username, fullName, and courseId. " +
+                    "Results can be sorted by various fields including creation date."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Retorna todos os usuários salvos através de paginação.",
+                    description = "Users retrieved successfully with pagination metadata.",
                     content = @Content(
                             schema = @Schema(implementation = ResponsePageUserDto.class)
                     )
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Dados inválidos na requisição",
+                    description = "Invalid request parameters. Invalid filter or pagination parameters.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            name = "Invalid page parameter",
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/validation-error",
+                                                  "status": 400,
+                                                  "title": "Invalid request data",
+                                                  "errors": [
+                                                    {
+                                                      "detail": "Page number must be greater than or equal to 0",
+                                                      "fieldError": "page",
+                                                      "fieldErrorValue": "-1"
+                                                    }
+                                                  ]
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "401",
-                    description = "Token inválido, expirado ou ausente",
-                    content = @Content(schema = @Schema(implementation = ErrorRecordResponse.class))
+                    description = "Unauthorized. Invalid, expired, or missing JWT token.",
+                    content = @Content(
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/unauthorized",
+                                                  "status": 401,
+                                                  "title": "Missing or invalid authentication",
+                                                  "detail": "Valid JWT token is required in the Authorization header"
+                                                }
+                                                """
+                                    )
+                            }
+                    )
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = """
-                Acesso negado por falta de permissões. Ocorre quando:
-                - Usuário não possui role USER ou superior
-                - Token válido mas sem autorização para listar usuários
-                """,
-                    content = @Content(schema = @Schema(implementation = ErrorRecordResponse.class))
+                    description = "Forbidden. User does not have required USER role or higher.",
+                    content = @Content(
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/forbidden",
+                                                  "status": 403,
+                                                  "title": "Insufficient permissions",
+                                                  "detail": "USER role or higher is required to access this resource"
+                                                }
+                                                """
+                                    )
+                            }
+                    )
             ),
             @ApiResponse(
                     responseCode = "500",
-                    description = "Erro interno do sistema",
+                    description = "Internal server error. An unexpected error occurred.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class)
                     )
             )
     })
@@ -112,75 +153,97 @@ public class UserController {
             @Parameter(
                     in = HEADER,
                     name = "Authorization",
-                    description =
-                        """
-                        Token de autenticação Bearer JWT para autorizar o acesso ao endpoint.
-                        
-                        Formato: 'Bearer {token}'
-                        
-                        O token deve ser válido e não expirado. Contém as informações de 
-                        autenticação e autorização do usuário, incluindo roles e permissões.
-                        """,
+                    description = "Bearer JWT authentication token. Required to access this endpoint.",
                     required = true,
                     examples = {
                             @ExampleObject(
-                                    name = "Token Bearer",
-                                    value = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+                                    name = "Bearer Token",
+                                    value = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
                             )
                     }
             ),
             @Parameter(
                     in = QUERY,
                     name = "userType",
-                    description = "Filtra usuários pelo tipo de usuário no sistema",
+                    description = "Filter users by type. Allowed values: USER, STUDENT, INSTRUCTOR, ADMIN",
                     required = false,
                     examples = {
-                            @ExampleObject(name = "Usuário", value = "USER"),
-                            @ExampleObject(name = "Estudante", value = "STUDENT"),
-                            @ExampleObject(name = "Instrutor", value = "INSTRUCTOR")
-                    }
-
-            ),
-            @Parameter(
-                    in = QUERY,
-                    name = "size",
-                    description = "Tamanho da página (quantidade de elementos por página).",
-                    required = false,
-                    example = "1"
-            ),
-            @Parameter(
-                    in = QUERY,
-                    name = "page",
-                    description = "Número da página desejada na paginação (zero-based, começa em 0). Ex: página 1 = 0, página 2 = 1",
-                    required = false,
-                    examples = {
-                            @ExampleObject(name = "Página 1", value = "0"),
-                            @ExampleObject(name = "Página 2", value = "1"),
-                            @ExampleObject(name = "Página 3", value = "2")
+                            @ExampleObject(name = "Standard User", value = "USER"),
+                            @ExampleObject(name = "Student", value = "STUDENT"),
+                            @ExampleObject(name = "Instructor", value = "INSTRUCTOR"),
+                            @ExampleObject(name = "Administrator", value = "ADMIN")
                     }
             ),
             @Parameter(
                     in = QUERY,
-                    name = "sort",
-                    description =  """
-                                    Ordenação dos resultados no formato: 'creationDate,desc' ou 'creationDate,asc'.
-                                    Onde 'desc' ordena do mais recente ao mais antigo e 'asc' do mais antigo ao mais recente.
-                                    A ordenação é feita com base no dia de registro no sistema (atributo 'creationDate') do usuário
-                                    """,
+                    name = "userStatus",
+                    description = "Filter users by account status. Allowed values: ACTIVE, INACTIVE, BLOCKED",
                     required = false,
                     examples = {
-                            @ExampleObject(name = "Ordenação de usuários mais recente", value = "creationDate,asc"),
-                            @ExampleObject(name = "Ordenação de usuários mais antiga", value = "creationDate,desc"),
+                            @ExampleObject(name = "Active", value = "ACTIVE"),
+                            @ExampleObject(name = "Inactive", value = "INACTIVE"),
+                            @ExampleObject(name = "Blocked", value = "BLOCKED")
                     }
             ),
             @Parameter(
                     in = QUERY,
                     name = "email",
-                    description = "Filtra usuários com base no email cadastrado ou pelo dominío do email usado",
+                    description = "Filter users by email address or email domain. Case-insensitive.",
                     required = false,
                     examples = {
-                            @ExampleObject(name = "Email cadastrado", value = "ronaldo.melo@gmail.com"),
-                            @ExampleObject(name = "Domínio de email usado", value = "@gmail"),
+                            @ExampleObject(name = "Exact email", value = "ronaldo.melo@gmail.com"),
+                            @ExampleObject(name = "Email domain", value = "@gmail.com")
+                    }
+            ),
+            @Parameter(
+                    in = QUERY,
+                    name = "username",
+                    description = "Filter users by username. Partial matches supported.",
+                    required = false,
+                    example = "ronaldo"
+            ),
+            @Parameter(
+                    in = QUERY,
+                    name = "fullName",
+                    description = "Filter users by full name. Partial matches supported.",
+                    required = false,
+                    example = "Ronaldo Melo"
+            ),
+            @Parameter(
+                    in = QUERY,
+                    name = "courseId",
+                    description = "Filter users enrolled or teaching a specific course by course UUID.",
+                    required = false,
+                    example = "550e8400-e29b-41d4-a716-446655440000"
+            ),
+            @Parameter(
+                    in = QUERY,
+                    name = "size",
+                    description = "Number of records per page. Default: 10",
+                    required = false,
+                    example = "20"
+            ),
+            @Parameter(
+                    in = QUERY,
+                    name = "page",
+                    description = "Zero-based page number. First page is 0, second is 1, etc.",
+                    required = false,
+                    examples = {
+                            @ExampleObject(name = "First page", value = "0"),
+                            @ExampleObject(name = "Second page", value = "1"),
+                            @ExampleObject(name = "Third page", value = "2")
+                    }
+            ),
+            @Parameter(
+                    in = QUERY,
+                    name = "sort",
+                    description = "Sort field and direction: 'fieldName,asc' or 'fieldName,desc'. " +
+                            "Common fields: creationDate, lastLogin, username, email",
+                    required = false,
+                    examples = {
+                            @ExampleObject(name = "Newest users first", value = "creationDate,desc"),
+                            @ExampleObject(name = "Oldest users first", value = "creationDate,asc"),
+                            @ExampleObject(name = "Alphabetical by username", value = "username,asc")
                     }
             )
     })
@@ -205,75 +268,116 @@ public class UserController {
     }
 
     @Operation(
-            summary = "Buscar usuário por ID",
-            description = "Retorna os dados de um usuário específico. O usuário só pode acessar seus próprios dados.",
-            tags = {"UserController"}
+            summary = "Retrieve user by ID",
+            description = "Fetches detailed information about a specific user. " +
+                    "Users can only access their own data unless they have INSTRUCTOR or ADMIN role."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Usuário encontrado com sucesso"
+                    description = "User found and returned successfully.",
+                    content = @Content(
+                            schema = @Schema(implementation = UserModel.class)
+                    )
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Dados inválidos na requisição",
+                    description = "Invalid user ID format. Must be a valid UUID.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/validation-error",
+                                                  "status": 400,
+                                                  "title": "Invalid request data",
+                                                  "errors": [
+                                                    {
+                                                      "detail": "User ID must be a valid UUID format",
+                                                      "fieldError": "userId",
+                                                      "fieldErrorValue": "invalid-id"
+                                                    }
+                                                  ]
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "401",
-                    description =
-                            """
-                            Token inválido ou usuário não autenticado.
-                            """,
+                    description = "Unauthorized. Invalid, expired, or missing JWT token.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Forbidden. User attempting to access another user's data without proper authorization.",
+                    content = @Content(
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/forbidden",
+                                                  "status": 403,
+                                                  "title": "Access denied",
+                                                  "detail": "You can only access your own user profile unless you have INSTRUCTOR or ADMIN role"
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "Usuário não encontrado",
+                    description = "User not found. No user exists with the provided ID.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
-            )),
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/not-found",
+                                                  "status": 404,
+                                                  "title": "User not found",
+                                                  "detail": "No user found with ID: e2182fd0-ad47-494e-b247-04fa842b1218"
+                                                }
+                                                """
+                                    )
+                            }
+                    )
+            ),
             @ApiResponse(
                     responseCode = "500",
-                    description = "Erro interno do sistema",
+                    description = "Internal server error. An unexpected error occurred.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class)
                     )
             )
     })
-
     @Parameters({
             @Parameter(
                     in = HEADER,
                     name = "Authorization",
-                    description =
-                            """
-                            Token de autenticação Bearer JWT para autorizar o acesso ao endpoint.
-                            
-                            Formato: 'Bearer token {token}'
-                            
-                            O token deve ser válido e não expirado. Contém as informações de 
-                            autenticação e autorização do usuário, incluindo roles e permissões.
-                            """,
+                    description = "Bearer JWT authentication token.",
                     required = true,
                     examples = {
                             @ExampleObject(
-                                    name = "Token Bearer",
-                                    value = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+                                    name = "Bearer Token",
+                                    value = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
                             )
                     }
             ),
             @Parameter(
                     in = PATH,
                     name = "userId",
-                    description = "Identificador único do usuário no sistema",
+                    description = "Unique UUID identifier of the user to retrieve.",
                     required = true,
                     examples = {
-                            @ExampleObject(name = "userId", value = "e2182fd0-ad47-494e-b247-04fa842b1218"),
+                            @ExampleObject(name = "Valid UUID", value = "e2182fd0-ad47-494e-b247-04fa842b1218")
                     }
             )
     })
@@ -290,67 +394,117 @@ public class UserController {
     }
 
     @Operation(
-            summary = "Remover um usuário",
-            description =
-                    """
-                    Remove permanentemente um usuário do sistema pelo identificador único.
-                    \s
-                    A exclusão do usuário no serviço AuthUser é propagada assincronamente
-                    para os microsserviços associados, mantendo consistência entre as bases
-                    de dados. Todos os dados associados ao usuário removido nos demais
-                    serviços são excluídos ou desvinculados.
-                    \s
-                    Requer autenticação prévia. A remoção será permitida apenas se:
-                    - O usuário solicitante possuir perfil ADMIN
-                    - O token de autenticação confirmar que o solicitante é o próprio
-                    usuário a ser removido (auto-exclusão)
-                    """
+            summary = "Delete user account",
+            description = "Permanently removes a user from the system and deletes all associated data. " +
+                    "The deletion is propagated asynchronously to related microservices to maintain consistency. " +
+                    "Only ADMIN users or the account owner can delete a user. " +
+                    "This operation is irreversible."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Usuário removido com sucesso.",
+                    description = "User successfully deleted. Returns confirmation message.",
                     content = @Content(
-                            schema = @Schema(implementation = DeleteUserResponseDTO.class)
+                            schema = @Schema(implementation = DeleteUserResponseDTO.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "message": "User deleted successfully."
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Dados inválidos na requisição",
+                    description = "Invalid request. Invalid user ID format or system constraint violation.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/validation-error",
+                                                  "status": 400,
+                                                  "title": "Invalid request data",
+                                                  "errors": [
+                                                    {
+                                                      "detail": "User ID must be a valid UUID format",
+                                                      "fieldError": "userId",
+                                                      "fieldErrorValue": "invalid-id"
+                                                    }
+                                                  ]
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "401",
-                    description = "Token inválido ou usuário não autenticado.",
+                    description = "Unauthorized. Invalid, expired, or missing JWT token.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/unauthorized",
+                                                  "status": 401,
+                                                  "title": "Missing or invalid authentication",
+                                                  "detail": "Valid JWT token is required"
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description =
-                            """
-                            Usuário não autorizado. Ocorre quando o solicitante não é ADMIN ou
-                            não é o proprietário da conta a ser removida.
-                            """,
+                    description = "Forbidden. User does not have permission to delete this account. " +
+                            "Only ADMIN users or the account owner can delete a user.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/forbidden",
+                                                  "status": 403,
+                                                  "title": "Insufficient permissions",
+                                                  "detail": "Only administrators or the account owner can delete this user"
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "Usuário não encontrado para o identificador informado.",
+                    description = "User not found. No user exists with the provided ID.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/not-found",
+                                                  "status": 404,
+                                                  "title": "User not found",
+                                                  "detail": "No user found with ID: e2182fd0-ad47-494e-b247-04fa842b1218"
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "500",
-                    description = "Erro interno do sistema",
+                    description = "Internal server error. Failed to delete user.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class)
                     )
             )
     })
@@ -358,30 +512,22 @@ public class UserController {
             @Parameter(
                     in = HEADER,
                     name = "token",
-                    description =
-                            """
-                            Token de autenticação Bearer JWT para autorizar o acesso ao endpoint.
-                            
-                            Formato: 'Bearer {token}'
-                            
-                            O token deve ser válido e não expirado. Contém as informações de 
-                            autenticação e autorização do usuário, incluindo roles e permissões.
-                            """,
+                    description = "Bearer JWT authentication token.",
                     required = true,
                     examples = {
                             @ExampleObject(
-                                    name = "Token Bearer",
-                                    value = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+                                    name = "Bearer Token",
+                                    value = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
                             )
                     }
             ),
             @Parameter(
                     in = PATH,
                     name = "userId",
-                    description = "Identificador único do usuário no sistema",
+                    description = "UUID identifier of the user to delete.",
                     required = true,
                     examples = {
-                            @ExampleObject(name = "userId", value = "e2182fd0-ad47-494e-b247-04fa842b1218"),
+                            @ExampleObject(name = "Valid UUID", value = "e2182fd0-ad47-494e-b247-04fa842b1218")
                     }
             )
     })
@@ -411,71 +557,100 @@ public class UserController {
     }
 
     @Operation(
-            summary = "Atualizar dados do usuário",
-            description =
-                    """
-                    Permite que um usuário atualize seus próprios dados pessoais,
-                    especificamente nome completo e número de telefone.
-                    
-                    Requer autenticação prévia. O usuário só pode atualizar seus 
-                    próprios dados - não é permitido atualizar dados de outros usuários, 
-                    mesmo para administradores.
-                    
-                    Apenas os campos nome completo e telefone podem ser atualizados 
-                    através deste endpoint.
-                    """
+            summary = "Update user profile",
+            description = "Updates user profile information such as full name and phone number. " +
+                    "Users can only update their own profile. ADMIN users can update any user's profile. " +
+                    "Only the fields provided in the request body will be updated."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Dados do usuário atualizados com sucesso.",
+                    description = "User profile successfully updated. Returns updated user data.",
                     content = @Content(
-                            mediaType = "application/json",
                             schema = @Schema(implementation = UserModel.class)
                     )
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Dados inválidos na requisição",
+                    description = "Invalid request data. Invalid UUID format or validation errors in profile data.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            name = "Invalid full name",
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/validation-error",
+                                                  "status": 400,
+                                                  "title": "Invalid request data",
+                                                  "errors": [
+                                                    {
+                                                      "detail": "Full name cannot be blank",
+                                                      "fieldError": "fullName",
+                                                      "fieldErrorValue": ""
+                                                    }
+                                                  ]
+                                                }
+                                                """
+                                    ),
+                                    @ExampleObject(
+                                            name = "Invalid phone format",
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/validation-error",
+                                                  "status": 400,
+                                                  "title": "Invalid request data",
+                                                  "errors": [
+                                                    {
+                                                      "detail": "Phone number must be in a valid format",
+                                                      "fieldError": "phoneNumber",
+                                                      "fieldErrorValue": "invalid"
+                                                    }
+                                                  ]
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "401",
-                    description =
-                            """
-                            Token inválido ou usuário não autenticado.
-                            """,
+                    description = "Unauthorized. Invalid, expired, or missing JWT token.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class)
                     )
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description =
-                            """
-                            Acesso negado. Usuário tentando atualizar dados de outro usuário.
-                            """,
+                    description = "Forbidden. User attempting to update another user's profile without ADMIN role.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/forbidden",
+                                                  "status": 403,
+                                                  "title": "Insufficient permissions",
+                                                  "detail": "You can only update your own profile unless you have ADMIN role"
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description =
-                            """
-                            Usuário não encontrado para o identificador informado.
-                            """,
+                    description = "User not found. No user exists with the provided ID.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class)
                     )
             ),
             @ApiResponse(
                     responseCode = "500",
-                    description = "Erro interno do sistema",
+                    description = "Internal server error. Failed to update user profile.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class)
                     )
             )
     })
@@ -483,30 +658,22 @@ public class UserController {
             @Parameter(
                     in = HEADER,
                     name = "token",
-                    description =
-                            """
-                            Token de autenticação Bearer JWT para autorizar o acesso ao endpoint.
-                            
-                            Formato: 'Bearer {token}'
-                            
-                            O token deve ser válido e não expirado. Contém as informações de 
-                            autenticação e autorização do usuário, incluindo roles e permissões.
-                            """,
+                    description = "Bearer JWT authentication token.",
                     required = true,
                     examples = {
                             @ExampleObject(
-                                    name = "Token Bearer",
-                                    value = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+                                    name = "Bearer Token",
+                                    value = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
                             )
                     }
             ),
             @Parameter(
                     in = PATH,
                     name = "userId",
-                    description = "Identificador único do usuário a ser atualizado",
+                    description = "UUID identifier of the user to update.",
                     required = true,
                     examples = {
-                            @ExampleObject(name = "userId", value = "e2182fd0-ad47-494e-b247-04fa842b1218")
+                            @ExampleObject(name = "Valid UUID", value = "e2182fd0-ad47-494e-b247-04fa842b1218")
                     }
             )
     })
@@ -530,78 +697,103 @@ public class UserController {
     }
 
     @Operation(
-            summary = "Atualizar senha do usuário",
-            description =
-                    """
-                    Permite que um usuário atualize sua própria senha fornecendo 
-                    a senha atual e a nova senha.
-                    
-                    Requer autenticação prévia. O usuário deve fornecer sua senha 
-                    atual para validação antes de definir a nova senha.
-                    
-                    A operação valida se a senha atual fornecida confere com a 
-                    senha armazenada no sistema antes de realizar a atualização.
-                    """
+            summary = "Update user password",
+            description = "Changes the user's password by validating the current password first. " +
+                    "The current password must be correct before a new password can be set. " +
+                    "The new password must meet the system's security requirements. " +
+                    "Users can only change their own password unless they are ADMIN."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Senha atualizada com sucesso.",
+                    description = "Password successfully updated.",
                     content = @Content(
-                            mediaType = "application/json",
                             schema = @Schema(example = "{ \"message\": \"Password updated successfully\" }")
                     )
             ),
             @ApiResponse(
-                    responseCode = "401",
-                    description =
-                            """
-                            Token inválido ou usuário não autenticado.
-                            """,
+                    responseCode = "400",
+                    description = "Invalid request data. New password does not meet security requirements.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            name = "Password too short",
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/validation-error",
+                                                  "status": 400,
+                                                  "title": "Invalid request data",
+                                                  "errors": [
+                                                    {
+                                                      "detail": "Password must be between 4 and 20 characters",
+                                                      "fieldError": "newPassword",
+                                                      "fieldErrorValue": "ab1"
+                                                    }
+                                                  ]
+                                                }
+                                                """
+                                    )
+                            }
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Unauthorized. Invalid, expired, or missing JWT token.",
+                    content = @Content(
+                            schema = @Schema(implementation = ApiErrorResponse.class)
                     )
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description =
-                            """
-                            Usuário não autorizado. Ocorre quando o solicitante não é ADMIN ou
-                            não é o proprietário da conta a ser removida.
-                            """,
+                    description = "Forbidden. User attempting to change another user's password without ADMIN role.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/forbidden",
+                                                  "status": 403,
+                                                  "title": "Insufficient permissions",
+                                                  "detail": "You can only change your own password unless you have ADMIN role"
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description =
-                            """
-                            Usuário não encontrado para o identificador informado.
-                            """,
+                    description = "User not found. No user exists with the provided ID.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class)
                     )
             ),
             @ApiResponse(
                     responseCode = "409",
-                    description = "Senha informada está incorreta",
+                    description = "Conflict. Current password is incorrect.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
-                    )
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Dados inválidos na requisição ou nova senha não atende aos critérios",
-                    content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/conflict",
+                                                  "status": 409,
+                                                  "title": "Invalid current password",
+                                                  "detail": "The current password provided does not match. Please verify and try again."
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "500",
-                    description = "Erro interno do sistema",
+                    description = "Internal server error. Failed to update password.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class)
                     )
             )
     })
@@ -609,30 +801,22 @@ public class UserController {
             @Parameter(
                     in = HEADER,
                     name = "token",
-                    description =
-                            """
-                            Token de autenticação Bearer JWT para autorizar o acesso ao endpoint.
-                            
-                            Formato: 'Bearer {token}'
-                            
-                            O token deve ser válido e não expirado. Contém as informações de 
-                            autenticação e autorização do usuário, incluindo roles e permissões.
-                            """,
+                    description = "Bearer JWT authentication token.",
                     required = true,
                     examples = {
                             @ExampleObject(
-                                    name = "Token Bearer",
-                                    value = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+                                    name = "Bearer Token",
+                                    value = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
                             )
                     }
             ),
             @Parameter(
                     in = PATH,
                     name = "userId",
-                    description = "Identificador único do usuário que terá a senha atualizada",
+                    description = "UUID identifier of the user whose password will be updated.",
                     required = true,
                     examples = {
-                            @ExampleObject(name = "userId", value = "e2182fd0-ad47-494e-b247-04fa842b1218")
+                            @ExampleObject(name = "Valid UUID", value = "e2182fd0-ad47-494e-b247-04fa842b1218")
                     }
             )
     })
@@ -664,72 +848,85 @@ public class UserController {
     }
 
     @Operation(
-            summary = "Atualizar imagem do usuário",
-            description =
-                    """
-                    Permite que um usuário atualize sua foto de perfil fornecendo 
-                    a URL da nova imagem.
-                    
-                    Requer autenticação prévia. A URL da imagem deve ser válida 
-                    e o usuário deve existir no sistema.
-                    
-                    Retorna os dados completos do usuário após a atualização 
-                    da imagem.
-                    """
+            summary = "Update user profile image",
+            description = "Updates the user's profile image by providing a valid image URL. " +
+                    "The image URL must be accessible and in a valid image format. " +
+                    "Users can only update their own image unless they are ADMIN. " +
+                    "Returns the complete updated user object."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Imagem do usuário atualizada com sucesso.",
+                    description = "Profile image successfully updated. Returns updated user data.",
                     content = @Content(
-                            mediaType = "application/json",
                             schema = @Schema(implementation = UserModel.class)
                     )
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "URL da imagem inválida ou dados malformados na requisição",
+                    description = "Invalid request data. Invalid image URL or malformed request.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            name = "Invalid image URL",
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/validation-error",
+                                                  "status": 400,
+                                                  "title": "Invalid request data",
+                                                  "errors": [
+                                                    {
+                                                      "detail": "Image URL must be a valid HTTP or HTTPS URL",
+                                                      "fieldError": "profileImageUrl",
+                                                      "fieldErrorValue": "invalid-url"
+                                                    }
+                                                  ]
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "401",
-                    description =
-                            """
-                            Token inválido ou usuário não autenticado.
-                            """,
+                    description = "Unauthorized. Invalid, expired, or missing JWT token.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class)
                     )
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description =
-                            """
-                            Usuário não autorizado. Ocorre quando o solicitante não é ADMIN ou
-                            não é o proprietário da conta a ser removida.
-                            """,
+                    description = "Forbidden. User attempting to update another user's image without ADMIN role.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/forbidden",
+                                                  "status": 403,
+                                                  "title": "Insufficient permissions",
+                                                  "detail": "You can only update your own profile image unless you have ADMIN role"
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description =
-                            """
-                            Usuário não encontrado para o identificador informado.
-                            """,
+                    description = "User not found. No user exists with the provided ID.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class)
                     )
             ),
 
             @ApiResponse(
                     responseCode = "500",
-                    description = "Erro interno do sistema",
+                    description = "Internal server error. Failed to update profile image.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class)
                     )
             )
     })
@@ -737,30 +934,22 @@ public class UserController {
             @Parameter(
                     in = HEADER,
                     name = "token",
-                    description =
-                            """
-                            Token de autenticação Bearer JWT para autorizar o acesso ao endpoint.
-                            
-                            Formato: 'Bearer {token}'
-                            
-                            O token deve ser válido e não expirado. Contém as informações de 
-                            autenticação e autorização do usuário, incluindo roles e permissões.
-                            """,
+                    description = "Bearer JWT authentication token.",
                     required = true,
                     examples = {
                             @ExampleObject(
-                                    name = "Token Bearer",
-                                    value = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+                                    name = "Bearer Token",
+                                    value = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
                             )
                     }
             ),
             @Parameter(
                     in = PATH,
                     name = "userId",
-                    description = "Identificador único do usuário que terá a imagem atualizada",
+                    description = "UUID identifier of the user whose image will be updated.",
                     required = true,
                     examples = {
-                            @ExampleObject(name = "userId", value = "e2182fd0-ad47-494e-b247-04fa842b1218")
+                            @ExampleObject(name = "Valid UUID", value = "e2182fd0-ad47-494e-b247-04fa842b1218")
                     }
             )
     })

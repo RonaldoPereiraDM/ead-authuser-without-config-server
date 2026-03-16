@@ -2,7 +2,7 @@ package com.ead.authuser.controller;
 
 import com.ead.authuser.configs.security.JwtProvider;
 import com.ead.authuser.dto.*;
-import com.ead.authuser.exception.ErrorRecordResponse;
+import com.ead.authuser.exception.dto.ApiErrorResponse;
 import com.ead.authuser.service.UserService;
 import com.ead.authuser.validations.UserValidator;
 import com.fasterxml.jackson.annotation.JsonView;
@@ -54,64 +54,76 @@ public class AuthenticationController {
     }
 
     @Operation(
-            summary = "Save data user",
-            description = "This end point is responsible to save data a new user",
-            tags = {"AuthenticationController"}
+            summary = "Register a new user",
+            description = "Creates a new standard user account with the provided credentials. " +
+                    "The username and email must be unique in the system. " +
+                    "Password validation rules are enforced according to security policy."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "201",
-                    description = "Retorna os dados de um novo usuário salvo",
+                    description = "User successfully registered. Returns the created user data.",
                     content = @Content(
                             schema = @Schema(implementation = UserRecordDto.class)
                     )
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = """
-                            Dados inválidos na requisição
-                            - Cadastro com email já existente na base de dados
-                            - Cadastro com username já existente na base de dados
-                            """,
+                    description = "Invalid request data. Common scenarios: " +
+                            "duplicate username or email, password does not meet requirements, " +
+                            "missing required fields.",
                     content = @Content(
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = ErrorRecordResponse.class)
-                            ),
+                            schema = @Schema(implementation = ApiErrorResponse.class),
                             examples = {
                                     @ExampleObject(
-                                        value = """
-                                                [
+                                            name = "Username already exists",
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/conflict",
+                                                  "status": 400,
+                                                  "title": "Invalid user data",
+                                                  "errors": [
                                                     {
-                                                        "codes": [
-                                                            "usernameConflict.userRecordDto.username",
-                                                            "usernameConflict.username",
-                                                            "usernameConflict.java.lang.String",
-                                                            "usernameConflict"
-                                                        ],
-                                                        "arguments": null,
-                                                        "defaultMessage": "Error: Username is Already Taken!",
-                                                        "objectName": "userRecordDto",
-                                                        "field": "username",
-                                                        "rejectedValue": "ronaldomelo",
-                                                        "bindingFailure": false,
-                                                        "code": "usernameConflict"
-                                                    },
-                                                    {
-                                                        "codes": [
-                                                            "emailConflict.userRecordDto.email",
-                                                            "emailConflict.email",
-                                                            "emailConflict.java.lang.String",
-                                                            "emailConflict"
-                                                        ],
-                                                        "arguments": null,
-                                                        "defaultMessage": "Error: Email is Already Taken!",
-                                                        "objectName": "userRecordDto",
-                                                        "field": "email",
-                                                        "rejectedValue": "ronaldo@pereiramelo.com",
-                                                        "bindingFailure": false,
-                                                        "code": "emailConflict"
+                                                      "detail": "Username is already taken. Please choose a different username.",
+                                                      "fieldError": "username",
+                                                      "fieldErrorValue": "ronaldomelo"
                                                     }
-                                                ]
+                                                  ]
+                                                }
+                                                """
+                                    ),
+                                    @ExampleObject(
+                                            name = "Email already exists",
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/conflict",
+                                                  "status": 400,
+                                                  "title": "Invalid user data",
+                                                  "errors": [
+                                                    {
+                                                      "detail": "Email is already registered in the system. Please use a different email.",
+                                                      "fieldError": "email",
+                                                      "fieldErrorValue": "ronaldo@pereiramelo.com"
+                                                    }
+                                                  ]
+                                                }
+                                                """
+                                    ),
+                                    @ExampleObject(
+                                            name = "Invalid password",
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/validation-error",
+                                                  "status": 400,
+                                                  "title": "Invalid user data",
+                                                  "errors": [
+                                                    {
+                                                      "detail": "Password must contain at least one digit, one lowercase letter, one uppercase letter, and one special character. Minimum 4 characters, maximum 20.",
+                                                      "fieldError": "password",
+                                                      "fieldErrorValue": "123"
+                                                    }
+                                                  ]
+                                                }
                                                 """
                                     )
                             }
@@ -119,11 +131,20 @@ public class AuthenticationController {
             ),
             @ApiResponse(
                     responseCode = "500",
-                    description = "Erro interno do sistema",
+                    description = "Internal server error. An unexpected error occurred during user registration.",
                     content = @Content(
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = ErrorRecordResponse.class)
-                            )
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/internal-server-error",
+                                                  "status": 500,
+                                                  "title": "An internal server error occurred"
+                                                }
+                                                """
+                                    )
+                            }
                     )
             )
     })
@@ -143,42 +164,106 @@ public class AuthenticationController {
     }
 
     @Operation(
-            summary = "Obter token de autorização",
-            description = """
-                    Fornece um token válido para acessar os recursos da API disponíveis conforme o perfil de usuário
-                    """
+            summary = "Authenticate user and obtain JWT token",
+            description = "Validates user credentials (username and password) and returns a JWT token " +
+                    "that can be used to access protected resources. The token expires after a configured period."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Retorna um token válido para acesso de recursos da API",
+                    description = "Authentication successful. Returns a valid JWT token for API access.",
                     content = @Content(
-                            schema = @Schema(implementation = JwtRecordDto.class)
+                            schema = @Schema(implementation = JwtRecordDto.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJyb25hbGRvbWVsbyIsImlhdCI6MTcxMDQyMzY0MCwiZXhwIjoxNzEwNTEwMDQwfQ.xR1jN8sK9pL2mQ4tV5wX7yZ3aB6cD9eF4gH2iJ5kL7m"
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = """
-                            Dados inválidos na requisição
-                            - ocorre se os campos 'username' e 'password' estiverem vazios.
-                            """
-                            ,
+                    description = "Invalid request data. Username or password is empty or missing.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/validation-error",
+                                                  "status": 400,
+                                                  "title": "Invalid request data",
+                                                  "errors": [
+                                                    {
+                                                      "detail": "Username is required",
+                                                      "fieldError": "username",
+                                                      "fieldErrorValue": ""
+                                                    }
+                                                  ]
+                                                }
+                                                """
+                                    )
+                            }
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Authentication failed. Username or password is incorrect.",
+                    content = @Content(
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/unauthorized",
+                                                  "status": 401,
+                                                  "title": "Incorrect credentials",
+                                                  "detail": "Invalid username or password"
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "Usuário não encontrado",
+                    description = "User not found. The provided username does not exist in the system.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/not-found",
+                                                  "status": 404,
+                                                  "title": "User not found",
+                                                  "detail": "No user found with the provided username"
+                                                }
+                                                """
+                                    )
+                            }
                     )
             ),
             @ApiResponse(
                     responseCode = "500",
-                    description = "Erro interno do sistema",
+                    description = "Internal server error. An unexpected error occurred during authentication.",
                     content = @Content(
-                            schema = @Schema(implementation = ErrorRecordResponse.class)
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/internal-server-error",
+                                                  "status": 500,
+                                                  "title": "An internal server error occurred"
+                                                }
+                                                """
+                                    )
+                            }
                     )
             )
     })
@@ -199,64 +284,84 @@ public class AuthenticationController {
     }
 
     @Operation(
-            summary = "Salvar dados de um novo usuário tipo ADMIN",
-            description = "End point responsável por salva dados de um novo usuário tipo ADMIN",
-            tags = {"AuthenticationController"}
+            summary = "Register a new admin user",
+            description = "Creates a new administrator user account with elevated permissions. " +
+                    "This endpoint should be restricted to existing administrators only. " +
+                    "The username and email must be unique in the system. " +
+                    "Password validation rules are enforced according to security policy."
     )
     @ApiResponses({
             @ApiResponse(
-                    responseCode = "200",
-                    description = "Retorna os dados de um novo usuário ADMIN salvo",
+                    responseCode = "201",
+                    description = "Admin user successfully registered. Returns the created admin user data.",
                     content = @Content(
                             schema = @Schema(implementation = UserRecordDto.class)
                     )
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = """
-                            Dados inválidos na requisição
-                            - Cadastro com email já existente na base de dados
-                            - Cadastro com username já existente na base de dados
-                            """,
+                    description = "Invalid request data. Common scenarios: " +
+                            "duplicate username or email, password does not meet requirements, " +
+                            "missing required fields, invalid email format.",
                     content = @Content(
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = ErrorRecordResponse.class)
-                            ),
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            name = "Multiple validation errors",
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/validation-error",
+                                                  "status": 400,
+                                                  "title": "Invalid user data",
+                                                  "errors": [
+                                                    {
+                                                      "detail": "Full name is mandatory",
+                                                      "fieldError": "fullName",
+                                                      "fieldErrorValue": ""
+                                                    },
+                                                    {
+                                                      "detail": "Password must be between 4 and 20 characters",
+                                                      "fieldError": "password",
+                                                      "fieldErrorValue": "12"
+                                                    }
+                                                  ]
+                                                }
+                                                """
+                                    ),
+                                    @ExampleObject(
+                                            name = "Duplicate username",
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/conflict",
+                                                  "status": 400,
+                                                  "title": "Invalid user data",
+                                                  "errors": [
+                                                    {
+                                                      "detail": "Username is already taken. Please choose a different username.",
+                                                      "fieldError": "username",
+                                                      "fieldErrorValue": "admin_user"
+                                                    }
+                                                  ]
+                                                }
+                                                """
+                                    )
+                            }
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Forbidden. Only existing administrators can create new admin users.",
+                    content = @Content(
+                            schema = @Schema(implementation = ApiErrorResponse.class),
                             examples = {
                                     @ExampleObject(
                                             value = """
-                                                [
-                                                    {
-                                                        "codes": [
-                                                            "usernameConflict.userRecordDto.username",
-                                                            "usernameConflict.username",
-                                                            "usernameConflict.java.lang.String",
-                                                            "usernameConflict"
-                                                        ],
-                                                        "arguments": null,
-                                                        "defaultMessage": "Error: Username is Already Taken!",
-                                                        "objectName": "userRecordDto",
-                                                        "field": "username",
-                                                        "rejectedValue": "ronaldomelo",
-                                                        "bindingFailure": false,
-                                                        "code": "usernameConflict"
-                                                    },
-                                                    {
-                                                        "codes": [
-                                                            "emailConflict.userRecordDto.email",
-                                                            "emailConflict.email",
-                                                            "emailConflict.java.lang.String",
-                                                            "emailConflict"
-                                                        ],
-                                                        "arguments": null,
-                                                        "defaultMessage": "Error: Email is Already Taken!",
-                                                        "objectName": "userRecordDto",
-                                                        "field": "email",
-                                                        "rejectedValue": "ronaldo@pereiramelo.com",
-                                                        "bindingFailure": false,
-                                                        "code": "emailConflict"
-                                                    }
-                                                ]
+                                                {
+                                                  "type": "https://ead-platform.com/problems/forbidden",
+                                                  "status": 403,
+                                                  "title": "Access denied",
+                                                  "detail": "Only administrators can create new admin users"
+                                                }
                                                 """
                                     )
                             }
@@ -264,11 +369,20 @@ public class AuthenticationController {
             ),
             @ApiResponse(
                     responseCode = "500",
-                    description = "Erro interno do sistema",
+                    description = "Internal server error. An unexpected error occurred during admin user registration.",
                     content = @Content(
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = ErrorRecordResponse.class)
-                            )
+                            schema = @Schema(implementation = ApiErrorResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            value = """
+                                                {
+                                                  "type": "https://ead-platform.com/problems/internal-server-error",
+                                                  "status": 500,
+                                                  "title": "An internal server error occurred"
+                                                }
+                                                """
+                                    )
+                            }
                     )
             )
     })
