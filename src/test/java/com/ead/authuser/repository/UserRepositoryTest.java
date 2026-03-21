@@ -1,8 +1,6 @@
 package com.ead.authuser.repository;
 
-import DataBuilder.RoleTestDataBuilder;
 import DataBuilder.UserTestDataBuilder;
-import com.ead.authuser.enums.RoleType;
 import com.ead.authuser.models.RoleModel;
 import com.ead.authuser.models.UserModel;
 import org.junit.jupiter.api.AfterEach;
@@ -15,6 +13,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import java.util.Optional;
 import java.util.Set;
 
+import static DataBuilder.RoleTestDataBuilder.aDefaultStudentRole;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 
@@ -33,13 +32,13 @@ class UserRepositoryTest {
     private UserRepository userRepository;
 
     private UserModel testUserModel;
-
+    private RoleModel studentRole;
     @Autowired
     private RoleRepository roleRepository;
 
     @BeforeEach
     public void setUp() {
-        RoleModel studentRole = roleRepository.save(RoleTestDataBuilder.aDefaultStudentRole());
+        studentRole = roleRepository.save(aDefaultStudentRole());
         testUserModel = userRepository.save(
                 UserTestDataBuilder.aDefaultUser()
                         .withRoles(Set.of(studentRole))
@@ -86,7 +85,7 @@ class UserRepositoryTest {
     }
 
     private void assertUserRoles(Set<RoleModel> userRoles) {
-        assertThat(userRoles, contains(RoleTestDataBuilder.aDefaultStudentRole()));
+        assertThat(userRoles, contains(studentRole));
     }
 
 }
