@@ -195,11 +195,14 @@ public class InstructorController {
     })
     @PreAuthorize("hasAnyRole('ADMIN')")
     @PostMapping("/subscription")
-    public ResponseEntity<Object> saveSubscriptionInstructor(
+    public ResponseEntity<UserModel> saveSubscriptionInstructor(
             @RequestBody @Valid InstructorRecordDto instructorRecordDto
     ) {
+        logger.info("Init InstructorController.saveSubscriptionInstructor");
         UserModel userModel = userService.findbyId(instructorRecordDto.userId()).get();
         userModel = userService.registerInstructor(userModel);
-        return status(OK).body(userModel);
+        ResponseEntity<UserModel> body = status(OK).body(userModel);
+        logger.info("Finish InstructorController.saveSubscriptionInstructor");
+        return body;
     }
 }
