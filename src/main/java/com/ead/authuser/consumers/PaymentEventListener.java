@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -36,31 +37,41 @@ public class PaymentEventListener implements Consumer<PaymentEventRecordDto> {
 
     @Override
     public void accept(PaymentEventRecordDto paymentEventRecordDto) {
-        logger.info("[LISTENER] Received payment user: {}", paymentEventRecordDto.paymentId());
-        UserModel userModel = userService.findbyId(paymentEventRecordDto.userId()).get();
-        RoleModel roleModel = roleService.findByRoleName(ROLE_STUDENT);
-        UserModel updated;
+        Optional.ofNullable(paymentEventRecordDto).ifPresentOrElse(
+                paymentDtoOp -> {
+                    logger.info("[LISTENER] Received payment user: {}", paymentDtoOp.paymentId());
+                    Optional<UserModel> userModelOptional = userService.findbyId(paymentDtoOp.userId());
+                    if(userModelOptional.isPresent()){
+                        logger.info("[LISTENER] Find userId consult with payloadEventUserId");
+                        UserModel userModel = userModelOptional.get();
+                        RoleModel roleModel = roleService.findByRoleName(ROLE_STUDENT);
+                        UserModel updated;
 
-        UserType userType = userModel.getUserType();
-        Set<RoleModel> userRoles = userModel.getRoles();
-        switch (PaymentControl.valueOf(paymentEventRecordDto.paymentControl())) {
-            case EFFECTED -> {
-                if (userType.equals(USER)) {
-                    userModel.setUserType(STUDENT);
-                    userRoles.add(roleModel);
-                    updated = userService.updateUserByPaymentEvents(userModel);
-                    logger.info("[LISTENER] actual UserType: {}", updated.getUserType());
-                }
-            }
-            case REFUSED -> {
-                if (userType.equals(STUDENT)) {
-                    userModel.setUserType(USER);
-                    userRoles.remove(roleModel);
-                    updated = userService.updateUserByPaymentEvents(userModel);
-                    logger.info("[LISTENER] actual UserType: {}", updated.getUserType());
-                }
-            }
-            case ERROR -> logger.error("Payment with ERROR userId: {}", paymentEventRecordDto.userId());
-        }
+                        UserType userType = userModel.getUserType();
+                        Set<RoleModel> userRoles = userModel.getRoles();
+                        switch (PaymentControl.valueOf(paymentDtoOp.paymentControl())) {
+                            case EFFECTED -> {
+                                if (userType.equals(USER)) {
+                                    userModel.setUserType(STUDENT);
+                                    userRoles.add(roleModel);
+                                    updated = userService.updateUserByPaymentEvents(userModel);
+                                    logger.info("[LISTENER] User {} was updated with userType {}", userModel.getUserId(), updated.getUserType());
+                                }
+                            }
+                            case REFUSED -> {
+                                if (userType.equals(STUDENT)) {
+                                    userModel.setUserType(USER);
+                                    userRoles.remove(roleModel);
+                                    updated = userService.updateUserByPaymentEvents(userModel);
+                                    logger.info("[LISTENER] User {} was updated with userType {}", userModel.getUserId(), updated.getUserType());
+                                }
+                            }
+                            case ERROR -> logger.error("Payment with ERROR userId: {}", paymentDtoOp.userId());
+                        }
+                    }
+
+                },
+                () -> logger.info("[LISTENER] Payload event was null")
+        );
     }
 }
