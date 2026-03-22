@@ -1,6 +1,8 @@
 package com.ead.authuser.service.impl;
 
 import com.ead.authuser.enums.RoleType;
+import com.ead.authuser.exception.NotFoundException;
+import com.ead.authuser.exception.RoleNotFoundException;
 import com.ead.authuser.models.RoleModel;
 import com.ead.authuser.repository.RoleRepository;
 import com.ead.authuser.service.RoleService;
@@ -18,6 +20,6 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public RoleModel findByRoleName(RoleType roleType) {
         return roleRepository.findByRoleName(roleType)
-                .orElseThrow(() -> new RuntimeException("Role: Role is not Found."));
+                .orElseThrow(() -> new RoleNotFoundException("Role: Role is not Found."));
     }
 }

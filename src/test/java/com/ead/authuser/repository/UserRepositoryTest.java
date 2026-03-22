@@ -13,7 +13,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import java.util.Optional;
 import java.util.Set;
 
-import static DataBuilder.RoleTestDataBuilder.aDefaultStudentRole;
+import static DataBuilder.RoleTestDataBuilder.aStudentRole;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 
@@ -38,7 +38,7 @@ class UserRepositoryTest {
 
     @BeforeEach
     public void setUp() {
-        studentRole = roleRepository.save(aDefaultStudentRole());
+        studentRole = roleRepository.save(aStudentRole());
         testUserModel = userRepository.save(
                 UserTestDataBuilder.aDefaultUser()
                         .withRoles(Set.of(studentRole))

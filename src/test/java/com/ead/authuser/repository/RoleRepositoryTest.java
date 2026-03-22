@@ -29,8 +29,8 @@ public class RoleRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        roleRepository.save(aDefaultUserRole());
-        roleRepository.save(aDefaultStudentRole());
+        roleRepository.save(aUserRole());
+        roleRepository.save(aStudentRole());
         roleRepository.save(anAdminRole());
         roleRepository.save(anInstructorRole());
     }

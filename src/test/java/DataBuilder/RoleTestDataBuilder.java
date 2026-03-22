@@ -8,13 +8,13 @@ import static com.ead.authuser.enums.RoleType.*;
 public class RoleTestDataBuilder {
 
 
-    public static RoleModel aDefaultUserRole() {
+    public static RoleModel aUserRole() {
         RoleModel role = new RoleModel();
         role.setRoleName(ROLE_USER);
         return role;
     }
 
-    public static RoleModel aDefaultStudentRole() {
+    public static RoleModel aStudentRole() {
         RoleModel role = new RoleModel();
         role.setRoleName(ROLE_STUDENT);
         return role;
