@@ -3,7 +3,7 @@ package com.ead.authuser.service.impl;
 import com.ead.authuser.dto.UserEventDto;
 import com.ead.authuser.dto.UserRecordDto;
 import com.ead.authuser.enums.UserType;
-import com.ead.authuser.exception.NotFoundException;
+import com.ead.authuser.exception.UserNotFoundException;
 import com.ead.authuser.models.RoleModel;
 import com.ead.authuser.models.UserModel;
 import com.ead.authuser.publisher.UserEventPublisher;
@@ -59,17 +59,31 @@ public class UserServiceImpl implements UserService {
         return userRepository.findAll();
     }
 
-    @Override
-    public Optional<UserModel> findbyId(UUID userId) {
-        Optional<UserModel> byId = userRepository.findById(userId);
+//    @Override
+//    public Optional<UserModel> findbyId(UUID userId) {
+//        Optional<UserModel> byId = userRepository.findById(userId);
+//
+//        if (byId.isEmpty()) {
+//            logger.warn("Error: User not found for this UUID - {}.", userId);
+//            throw new UserNotFoundException("Error: User not found.");
+//        }
+//
+//        logger.info("[SERVICE] User finded with id - {}.", byId.get().getUserId());
+//        return userRepository.findById(userId);
+//    }
 
-        if (byId.isEmpty()) {
-            logger.warn("Error: User not found for this UUID - {}.", userId);
-            throw new NotFoundException("Error: User not found.");
+    @Override
+    public UserModel findbyId(UUID userId) {
+        logger.info("Init UserServiceImpl.findbyId");
+        Optional<UserModel> userModelOptional = userRepository.findById(userId);
+
+        if (userModelOptional.isEmpty()) {
+            logger.warn("User not found for this id - {}.", userId);
+            throw new UserNotFoundException("Error: User not found.");
         }
 
-        logger.info("[SERVICE] User finded with id - {}.", byId.get().getUserId());
-        return userRepository.findById(userId);
+        logger.info("Finish UserServiceImpl.findbyId - {}.", userModelOptional.get().getUserId());
+        return userModelOptional.get();
     }
 
     @Override

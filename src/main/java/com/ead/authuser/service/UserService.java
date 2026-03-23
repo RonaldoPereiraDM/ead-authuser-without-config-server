@@ -14,7 +14,7 @@ import java.util.UUID;
 public interface UserService {
     List<UserModel> findAll();
 
-    Optional<UserModel> findbyId(UUID userId);
+    UserModel findbyId(UUID userId);
 
     void delete(UserModel userModel);
 

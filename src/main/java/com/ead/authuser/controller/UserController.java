@@ -386,8 +386,8 @@ public class UserController {
     public ResponseEntity<UserModel> getOneUser(@PathVariable("userId") UUID userId) {
         UUID userId1 = authenticationCurrentUserService.getCurrentUser().getUserId();
         if(userId.equals(userId1)) {
-            Optional<UserModel> userModel = userService.findbyId(userId);
-            return status(OK).body(userModel.get());
+            UserModel userModel = userService.findbyId(userId);
+            return status(OK).body(userModel);
         } else {
             throw new AccessDeniedException("Forbidden");
         }
@@ -550,7 +550,7 @@ public class UserController {
             throw new AccessDeniedException("Forbidden");
         }
 
-        userService.delete(userService.findbyId(userId).get());
+        userService.delete(userService.findbyId(userId));
         DeleteUserResponseDTO deleteUserResponseDTO = new DeleteUserResponseDTO("User deleted successfully.");
         logger.info("end deleteUser");
         return status(OK).body(deleteUserResponseDTO);
@@ -691,7 +691,7 @@ public class UserController {
             throw new AccessDeniedException("Forbidden");
         }
         logger.debug("UPDATE updateUser userId received {} ", userId);
-        UserModel userModel = userService.updateUser(userRecordDto, userService.findbyId(userId).get());
+        UserModel userModel = userService.updateUser(userRecordDto, userService.findbyId(userId));
         logger.info("UPDATED updateUser userId received {} ", userId);
         return status(OK).body(userModel);
     }
@@ -836,13 +836,13 @@ public class UserController {
         }
 
         logger.debug("UPDATE passwordUser userId received {} ", userId);
-        Optional<UserModel> userModelOp = userService.findbyId(userId);
+        UserModel userModel = userService.findbyId(userId);
 
-        if (!passwordEncoder.matches(userRecordDto.oldPassword(), userModelOp.get().getPassword())) {
+        if (!passwordEncoder.matches(userRecordDto.oldPassword(), userModel.getPassword())) {
             logger.warn("Mismatched old password! userdId {}", userId);
             return status(CONFLICT).body("Error: Mismatched old password!");
         }
-        userService.updatePassword(userRecordDto, userModelOp.get());
+        userService.updatePassword(userRecordDto, userModel);
         logger.info("UPDATED passwordUser userId received {} ", userId);
         return ResponseEntity.status(OK).body("Password updated sucessfully.");
     }
@@ -970,8 +970,8 @@ public class UserController {
         }
 
         logger.debug("UPDATE imageUser userRecordDto received {} ", userRecordDto);
-        Optional<UserModel> userModelOp = userService.findbyId(userId);
-        UserModel userModel = userService.updateImage(userRecordDto, userModelOp.get());
+        UserModel userModel = userService.findbyId(userId);
+        userModel = userService.updateImage(userRecordDto, userModel);
         logger.info("UPDATED imagedUser userId received {} ", userId);
         return status(OK).body(userModel);
     }

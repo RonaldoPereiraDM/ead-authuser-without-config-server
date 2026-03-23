@@ -199,7 +199,7 @@ public class InstructorController {
             @RequestBody @Valid InstructorRecordDto instructorRecordDto
     ) {
         logger.info("Init InstructorController.saveSubscriptionInstructor");
-        UserModel userModel = userService.findbyId(instructorRecordDto.userId()).get();
+        UserModel userModel = userService.findbyId(instructorRecordDto.userId());
         userModel = userService.registerInstructor(userModel);
         ResponseEntity<UserModel> body = status(OK).body(userModel);
         logger.info("Finish InstructorController.saveSubscriptionInstructor");
