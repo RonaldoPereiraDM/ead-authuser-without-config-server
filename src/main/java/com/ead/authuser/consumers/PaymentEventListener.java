@@ -64,6 +64,7 @@ public class PaymentEventListener implements Consumer<PaymentEventRecordDto> {
                             }
                         }
                         case ERROR -> logger.error("Payment with ERROR userId: {}", paymentDtoOp.userId());
+                        default -> logger.info("Payment with invalid paymentStatus");
                     }
 
                 },

@@ -59,19 +59,6 @@ public class UserServiceImpl implements UserService {
         return userRepository.findAll();
     }
 
-//    @Override
-//    public Optional<UserModel> findbyId(UUID userId) {
-//        Optional<UserModel> byId = userRepository.findById(userId);
-//
-//        if (byId.isEmpty()) {
-//            logger.warn("Error: User not found for this UUID - {}.", userId);
-//            throw new UserNotFoundException("Error: User not found.");
-//        }
-//
-//        logger.info("[SERVICE] User finded with id - {}.", byId.get().getUserId());
-//        return userRepository.findById(userId);
-//    }
-
     @Override
     public UserModel findbyId(UUID userId) {
         logger.info("Init UserServiceImpl.findbyId");
