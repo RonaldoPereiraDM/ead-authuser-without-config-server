@@ -7,6 +7,7 @@ import com.ead.authuser.enums.RoleType;
 import com.ead.authuser.enums.UserStatus;
 import com.ead.authuser.enums.UserType;
 import com.ead.authuser.exception.NotFoundException;
+import com.ead.authuser.exception.UserNotFoundException;
 import com.ead.authuser.models.RoleModel;
 import com.ead.authuser.models.UserModel;
 import com.ead.authuser.publisher.UserEventPublisher;
@@ -119,8 +120,7 @@ class UserServiceImplTest {
 
             //when
             when(userRepository.findById(userId)).thenReturn(optionalUserStudent);
-            Optional<UserModel> userModelOptional = userServiceImpl.findbyId(userId);
-            UserModel userModel = userModelOptional.get();
+            UserModel userModel = userServiceImpl.findbyId(userId);
 
             //Then
             assertNotNull(userModel);
@@ -142,11 +142,10 @@ class UserServiceImplTest {
         public void shouldThrownNotFoundException(){
             //given
             UUID userId = student.getUserId();
-            Optional<UserModel> optionalUserStudent = Optional.of(student);
 
             //when
             when(userRepository.findById(userId)).thenReturn(Optional.empty());
-            NotFoundException notFoundException = assertThrows(NotFoundException.class, () -> userServiceImpl.findbyId(userId));
+            UserNotFoundException notFoundException = assertThrows(UserNotFoundException.class, () -> userServiceImpl.findbyId(userId));
 
             //Then
             assertNotNull(notFoundException);
@@ -188,8 +187,6 @@ class UserServiceImplTest {
         public void shouldRegisterUser() {
 
             ArgumentCaptor<UserModel> userArgumentCaptor = ArgumentCaptor.forClass(UserModel.class);
-            //ArgumentCaptor<UserEventDto> userEventDtoArgumentCaptor = ArgumentCaptor.forClass(UserEventDto.class);
-
             UUID userIDFromJpa = UUID.randomUUID();
 
             String username = "maria_santos";
